@@ -64,16 +64,6 @@ const PROJECTS = [
   },
   {
     n: "05",
-    title: "CIN Checker",
-    desc: "Paste CINs and LLPINs, get instant validation with exact errors — listed/unlisted, state, incorporation year, company type, colour-coded segment breakdown and CSV export. Built for CAs, lawyers and business owners.",
-    img: "/projects/cin-checker.svg",
-    live: "https://cin-checker-eight.vercel.app",
-    repo: "https://github.com/vips725/cin-checker",
-    tags: ["React", "Tailwind", "shadcn/ui", "Validation"],
-    status: "Live",
-  },
-  {
-    n: "06",
     title: "Solana Validator Intelligence",
     desc: "Rust engine watching Solana validators over gRPC and RPC — reliability scoring, TimescaleDB storage, alerting. In active development.",
     img: "/projects/solana-validator.png",
@@ -518,7 +508,7 @@ export default function App() {
           </p>
           <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
             {[
-              ["6", "Projects shipped & live"],
+              ["5", "Projects shipped & live"],
               ["3 mo", "Internship @ Skylent Global"],
               ["6", "AI agents in one platform"],
               ["100%", "Remote · worldwide"],
