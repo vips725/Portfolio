@@ -17,26 +17,28 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
+  --font-display: "Syne", "Inter", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  --background: #faf9f5;
-  --foreground: #1f1e1b;
-  --card: #ffffff;
-  --card-foreground: #1f1e1b;
-  --primary: #1f1e1b;
-  --primary-foreground: #faf9f5;
-  --secondary: #f0eee6;
-  --secondary-foreground: #1f1e1b;
-  --muted: #f0eee6;
-  --muted-foreground: #6b6963;
-  --accent: #d97757;
-  --accent-foreground: #ffffff;
-  --border: #e3e0d5;
-  --input: #e3e0d5;
-  --ring: #d97757;
+  /* Vipul's original portfolio identity: black base, white type, green accent.
+     Lifted just enough off pure black so clay depth can read. */
+  --background: #0b0c0b;
+  --foreground: #f5f5f2;
+  --card: #171917;
+  --card-foreground: #f5f5f2;
+  --primary: #4ade80;
+  --primary-foreground: #0b0c0b;
+  --secondary: #1e201e;
+  --secondary-foreground: #f5f5f2;
+  --muted: #1a1c1a;
+  --muted-foreground: #a3a8a3;
+  --accent: #4ade80;
+  --accent-foreground: #0b0c0b;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #4ade80;
 }
 
 html {
@@ -49,15 +51,110 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 ::selection {
-  background: #d97757;
-  color: #fff;
+  background: #4ade80;
+  color: #0b0c0b;
+}
+
+/* ---------- Claymorphism system ----------
+   Soft inflated surfaces: light falls from top-left, so every box carries
+   a bright inner rim on that side, a deep inner shade bottom-right, and a
+   chunky soft drop shadow. One light source, everywhere. */
+
+.clay {
+  background: linear-gradient(145deg, #1f221f 0%, #161816 55%, #121412 100%);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 30px;
+  box-shadow:
+    14px 16px 32px rgba(0, 0, 0, 0.55),
+    -6px -6px 18px rgba(255, 255, 255, 0.028),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.1),
+    inset -5px -6px 12px rgba(0, 0, 0, 0.5);
+}
+
+.clay-sm {
+  background: linear-gradient(145deg, #20231f 0%, #151715 100%);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 20px;
+  box-shadow:
+    8px 10px 20px rgba(0, 0, 0, 0.5),
+    -4px -4px 12px rgba(255, 255, 255, 0.025),
+    inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.1),
+    inset -3px -4px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Pressed-in well: for image frames and inset areas. */
+.clay-well {
+  background: #101210;
+  border-radius: 22px;
+  box-shadow:
+    inset 6px 6px 14px rgba(0, 0, 0, 0.65),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.045);
+}
+
+/* The one green clay button. */
+.clay-green {
+  background: linear-gradient(145deg, #6ee7a0 0%, #4ade80 45%, #2fbf63 100%);
+  color: #0b0c0b;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  box-shadow:
+    8px 10px 22px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(74, 222, 128, 0.16),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.55),
+    inset -4px -5px 10px rgba(21, 101, 52, 0.45);
+}
+
+.clay-green:active {
+  box-shadow:
+    3px 4px 10px rgba(0, 0, 0, 0.5),
+    inset 3px 4px 8px rgba(21, 101, 52, 0.5),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.35);
+}
+
+/* Small pill chip, inflated. */
+.clay-chip {
+  background: linear-gradient(145deg, #242724 0%, #171917 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  box-shadow:
+    4px 5px 10px rgba(0, 0, 0, 0.45),
+    inset 1px 1px 1.5px rgba(255, 255, 255, 0.12),
+    inset -2px -3px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* Floating clay blob decoration — matte, no glow. */
+.clay-blob {
+  border-radius: 46% 54% 58% 42% / 48% 44% 56% 52%;
+  box-shadow:
+    16px 20px 36px rgba(0, 0, 0, 0.5),
+    inset 4px 5px 8px rgba(255, 255, 255, 0.14),
+    inset -8px -10px 18px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+.floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+
+.floaty-slow {
+  animation: floaty 11s ease-in-out infinite reverse;
 }
 
 .marquee {
-  animation: marquee 36s linear infinite;
+  animation: marquee 34s linear infinite;
 }
 
 @keyframes marquee {
@@ -69,11 +166,22 @@ body {
   }
 }
 
+/* Dotted texture like the old design's quiet backgrounds. */
+.dot-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .marquee {
+  .marquee,
+  .floaty,
+  .floaty-slow {
     animation: none;
   }
 }
