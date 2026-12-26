@@ -27,7 +27,7 @@ function linkify(text: string) {
         href={part.startsWith("http") ? part : `mailto:${part}`}
         target={part.startsWith("http") ? "_blank" : undefined}
         rel="noreferrer"
-        className="font-medium text-green-400 underline decoration-green-400/40 underline-offset-2 hover:decoration-green-400"
+        className="font-medium text-violet-400 underline decoration-violet-400/40 underline-offset-2 hover:decoration-violet-400"
       >
         {part.replace(/^https?:\/\//, "")}
       </a>
@@ -154,7 +154,7 @@ export default function ChatBot() {
                     {[0, 1, 2].map((d) => (
                       <motion.span
                         key={d}
-                        className="h-1.5 w-1.5 rounded-full bg-green-400"
+                        className="h-1.5 w-1.5 rounded-full bg-violet-400"
                         animate={reduce ? {} : { y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
                         transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
                       />
@@ -170,7 +170,7 @@ export default function ChatBot() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="clay-chip px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:text-green-400"
+                    className="clay-chip px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:text-violet-400"
                   >
                     {s}
                   </button>
@@ -191,7 +191,7 @@ export default function ChatBot() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask something about Vipul…"
                 aria-label="Ask something about Vipul"
-                className="clay-well min-w-0 flex-1 !rounded-full px-4 py-2.5 text-sm text-white outline-none placeholder:text-neutral-500 focus:ring-1 focus:ring-green-400/60"
+                className="clay-well min-w-0 flex-1 !rounded-full px-4 py-2.5 text-sm text-white outline-none placeholder:text-neutral-500 focus:ring-1 focus:ring-violet-400/60"
               />
               <button
                 type="submit"

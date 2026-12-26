@@ -1,822 +1,498 @@
-import { motion, useReducedMotion } from "motion/react"
+import { useEffect, useRef, useState } from "react"
 import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react"
+import {
+  ArrowDown,
   ArrowUpRight,
-  Briefcase,
-  Code2,
   Github,
-  GraduationCap,
   Linkedin,
   Mail,
   MapPin,
-  Rocket,
-  Sparkles,
-  Wrench,
 } from "lucide-react"
+import ChatBot from "./components/ChatBot"
 
-import ChatBot from "@/components/ChatBot"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+/* Layout inspired by the animated 3D portfolio in the reference video
+   (loading → landing avatar → about → what I do → career → work →
+   techstack spheres → contact). All code and content are Vipul's own. */
 
-/* ------------------------------------------------------------------ */
-/*  Vipul's portfolio — his original identity, structured properly.    */
-/*  Black base · Syne display type · green accent · claymorphism boxes */
-/* ------------------------------------------------------------------ */
-
-const EMAIL = "vipsviper2@gmail.com"
-
-const links = {
-  github: "https://github.com/vips725",
-  linkedin: "https://www.linkedin.com/in/vipul-raj-shah-72617b388",
-  fiverr: "https://www.fiverr.com/vipul_shah77",
-  contra: "https://contra.com/vipulrajshah",
-  freelancer: "https://www.freelancer.com/u/vipulrajshah",
-  skylent: "https://www.linkedin.com/company/skylentglobal",
-}
-
-const nav = [
-  { label: "Home", href: "#home" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
-]
-
-const stats = [
-  { number: "4", label: "Live deployments" },
-  { number: "1.3k+", label: "GitHub contributions" },
-  { number: "6", label: "AI agents shipped" },
-  { number: "3 mo", label: "Internship experience" },
-]
-
-type Project = {
-  title: string
-  desc: string
-  img: string
-  live: string
-  source: string
-  tags: string[]
-  status: "Live" | "Building"
-}
-
-const projects: Project[] = [
+const PROJECTS = [
   {
     title: "Multi-Agent AI Platform",
-    desc: "Six specialist agents — coding, PDF Q&A with RAG, slides, vision, image generation and live web search — routed by LangGraph behind one message box.",
+    desc: "Six AI agents — chat, coding, PDF/RAG, PPT, vision, search — in one message box.",
+    tags: ["LangGraph", "RAG", "Node.js", "Redis"],
     img: "/projects/multi-agent.png",
     live: "https://multi-agent-base-7m8i.vercel.app",
-    source: "https://github.com/vips725/Multi-Agent-Base",
-    tags: ["LangGraph", "RAG", "Node.js", "Redis"],
+    repo: "https://github.com/vips725/Multi-Agent-Base",
     status: "Live",
   },
   {
     title: "Money Manager",
-    desc: "Personal finance tracker with budgets, categories and JWT-secured accounts. Spring Boot API over PostgreSQL, React front end.",
+    desc: "Personal finance app with JWT auth, budgets and analytics dashboards.",
+    tags: ["React", "Spring Boot", "PostgreSQL", "JWT"],
     img: "/projects/money-manager.png",
     live: "https://frontend-three-navy-63.vercel.app/",
-    source: "https://github.com/vips725/wallet-app",
-    tags: ["Spring Boot", "React", "PostgreSQL", "JWT"],
+    repo: "https://github.com/vips725/wallet-app",
     status: "Live",
   },
   {
-    title: "Uber Maps",
-    desc: "Ride-hailing backend as three Spring Boot microservices — location with Redis GEO, rides over Kafka, driver matching — deployed on Render with a Vercel front end.",
+    title: "Uber Maps Backend",
+    desc: "Ride-hailing microservices: location, ride and matching with Kafka events.",
+    tags: ["Spring Boot", "Kafka", "Redis GEO", "Docker"],
     img: "/projects/uber-maps.png",
     live: "https://uber-maps-frontend.vercel.app",
-    source: "https://github.com/vips725/Uber_maps_Backend",
-    tags: ["Microservices", "Kafka", "Redis GEO", "Docker"],
+    repo: "https://github.com/vips725/Uber_maps_Backend",
     status: "Live",
   },
   {
     title: "AI SaaS Application",
-    desc: "Subscription AI tools suite built with Next.js and TypeScript on top of modern AI APIs — auth, billing-ready flows and a clean product UI.",
+    desc: "Next.js SaaS with AI APIs, auth and a polished product dashboard.",
+    tags: ["Next.js", "TypeScript", "AI APIs"],
     img: "/projects/ai-saas.png",
     live: "https://ai-saas-app-eta-amber.vercel.app/",
-    source: "https://github.com/vips725/ai-saas-app",
-    tags: ["Next.js", "TypeScript", "AI APIs"],
+    repo: "https://github.com/vips725/ai-saas-app",
     status: "Live",
   },
   {
-    title: "Solana Validator Intelligence",
-    desc: "Validator reliability engine in Rust — tonic gRPC ingestion of Solana RPC data into PostgreSQL/TimescaleDB, scoring validator health over time.",
+    title: "Solana Validator Engine",
+    desc: "Validator intelligence & reliability engine in Rust — gRPC, RPC, TimescaleDB.",
+    tags: ["Rust", "Solana", "gRPC", "TimescaleDB"],
     img: "/projects/solana-validator.png",
     live: "https://github.com/vips725/Solana_Nodes",
-    source: "https://github.com/vips725/Solana_Nodes",
-    tags: ["Rust", "Solana", "gRPC", "TimescaleDB"],
+    repo: "https://github.com/vips725/Solana_Nodes",
     status: "Building",
   },
 ]
 
-const skillGroups = [
-  {
-    title: "Backend",
-    items: ["Spring Boot", "Node.js", "Express", "Java", "REST APIs", "Kafka"],
-  },
-  {
-    title: "Frontend",
-    items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui"],
-  },
-  {
-    title: "AI & Blockchain",
-    items: ["LangGraph", "LangChain", "RAG", "Solana", "Rust", "Anchor"],
-  },
-  {
-    title: "DevOps & Data",
-    items: ["Docker", "CI/CD", "Nginx", "PostgreSQL", "Redis", "MongoDB"],
-  },
+const STACK = [
+  "React", "Next.js", "TypeScript", "Spring Boot", "Node.js", "Rust",
+  "Solana", "Python", "PostgreSQL", "Redis", "Kafka", "Docker",
+  "LangGraph", "Tailwind", "AWS", "Git",
 ]
 
-const services = [
-  {
-    title: "Full-stack web app development",
-    body: "Spring Boot or Node.js back end with a React / Next.js front end — auth, payments-ready flows, database design and deployment included. Starting at $50 on Fiverr and Contra.",
-  },
-  {
-    title: "AI chatbot & multi-agent systems",
-    body: "RAG assistants over your documents, LangGraph agent workflows, and AI features wired into your existing product. Starting at $40.",
-  },
-  {
-    title: "Solana dApp & Rust development",
-    body: "Solana programs and tooling in Rust, wallet flows, RPC data pipelines and validator infrastructure. Starting at $60.",
-  },
-  {
-    title: "Dockerize, deploy & CI/CD setup",
-    body: "Containerize your app, set up GitHub Actions pipelines and ship to Render, Vercel or AWS with proper env and health checks. Starting at $30.",
-  },
+const SOCIALS = [
+  { label: "GitHub", href: "https://github.com/vips725", Icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/vipul-raj-shah-72617b388", Icon: Linkedin },
+  { label: "Email", href: "mailto:vipsviper2@gmail.com", Icon: Mail },
 ]
 
-/* ------------------------------ motion ------------------------------ */
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-}
-
-function Reveal({
-  children,
-  i = 0,
-  className,
-}: {
-  children: React.ReactNode
-  i?: number
-  className?: string
+function Reveal({ children, delay = 0, className = "" }: {
+  children: React.ReactNode; delay?: number; className?: string
 }) {
   const reduce = useReducedMotion()
   return (
     <motion.div
       className={className}
-      variants={fadeUp}
-      custom={i}
-      initial={reduce ? false : "hidden"}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.25 }}
+      initial={reduce ? false : { opacity: 0, y: 42 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
   )
 }
 
-function SectionHeader({
-  pill,
-  title,
-  icon,
-}: {
-  pill: string
-  title: string
-  icon: React.ReactNode
-}) {
+function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <Reveal>
-      <p className="clay-chip inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium tracking-wide text-neutral-300 uppercase">
-        <span className="text-green-400">{icon}</span>
-        {pill}
-      </p>
-      <h2 className="font-display mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-        {title}
+      <h2 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight sm:text-6xl">
+        {children}
       </h2>
     </Reveal>
   )
 }
 
-/* --------------------------- profile card --------------------------- */
-
-function ProfileCard() {
+function Loader({ done }: { done: () => void }) {
+  const [pct, setPct] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => {
+      setPct((p) => {
+        if (p >= 100) { clearInterval(t); setTimeout(done, 250); return 100 }
+        return p + Math.ceil(Math.random() * 14)
+      })
+    }, 70)
+    return () => clearInterval(t)
+  }, [done])
   return (
-    <motion.aside
-      initial={{ opacity: 0, y: 32 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      className="clay relative overflow-hidden p-6 sm:p-7 lg:sticky lg:top-24"
-      aria-label="Profile"
+    <motion.div
+      exit={{ y: "-100%" }}
+      transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#060608]"
+      aria-hidden
     >
-      <div
-        aria-hidden
-        className="clay-blob floaty absolute -top-10 -right-10 size-32 bg-green-400/90"
-      />
-      <div
-        aria-hidden
-        className="clay-blob floaty-slow absolute -bottom-14 -left-12 size-28 bg-neutral-700"
-      />
+      <p className="font-display text-2xl font-bold tracking-[0.35em] text-zinc-300">
+        VIPUL<span className="text-violet-400">.</span>DEV
+      </p>
+      <p className="mt-4 font-mono text-sm text-violet-300">{Math.min(pct, 100)}%</p>
+      <div className="mt-3 h-[3px] w-52 overflow-hidden rounded-full bg-zinc-800">
+        <div className="h-full bg-violet-500 transition-all duration-150" style={{ width: `${Math.min(pct, 100)}%` }} />
+      </div>
+    </motion.div>
+  )
+}
 
-      <div className="relative">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="font-display text-3xl leading-none font-extrabold text-white">
-            Vipul
-            <span className="text-green-400">.</span>
-          </h1>
-          <p className="pt-1 text-right text-xs leading-snug text-neutral-400">
-            Full-Stack Developer
-            <br />
-            Solana · AI Engineer
-          </p>
-        </div>
-
-        <div className="clay-well mt-6 overflow-hidden p-2">
+function Avatar() {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [9, -9]), { stiffness: 140, damping: 16 })
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-11, 11]), { stiffness: 140, damping: 16 })
+  return (
+    <div
+      ref={ref}
+      className="relative mx-auto w-[min(78vw,430px)] [perspective:1100px]"
+      onMouseMove={(e) => {
+        if (reduce || !ref.current) return
+        const r = ref.current.getBoundingClientRect()
+        mx.set((e.clientX - r.left) / r.width - 0.5)
+        my.set((e.clientY - r.top) / r.height - 0.5)
+      }}
+      onMouseLeave={() => { mx.set(0); my.set(0) }}
+    >
+      <div className="absolute inset-6 rounded-full bg-violet-600/35 blur-3xl" aria-hidden />
+      <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative">
+        <div className="floaty overflow-hidden rounded-[2.2rem] border border-violet-300/25 shadow-[0_50px_110px_rgba(76,29,149,0.55)]">
           <img
-            src="/vipul.jpg"
-            alt="Vipul Raj Shah"
-            className="aspect-[4/3.4] w-full rounded-[16px] object-cover object-top"
+            src="/avatar.png"
+            alt="3D avatar of Vipul Raj Shah"
+            className="aspect-square w-full object-cover"
             loading="eager"
           />
         </div>
-
-        <dl className="mt-6 space-y-4 text-sm">
-          <div>
-            <dt className="text-neutral-500">Specialization</dt>
-            <dd className="mt-0.5 font-medium text-white">
-              Full-stack, AI agents & Solana
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Based in</dt>
-            <dd className="mt-0.5 flex items-center gap-1.5 font-medium text-white">
-              <MapPin className="size-4 text-green-400" aria-hidden />
-              Chennai, India · Remote only
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Status</dt>
-            <dd className="mt-1.5">
-              <span className="clay-chip inline-flex items-center gap-2 px-3 py-1 text-xs font-medium text-green-300">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-green-400" />
-                </span>
-                Open to remote work worldwide
-              </span>
-            </dd>
-          </div>
-        </dl>
-
-        <div className="mt-6 flex gap-3">
-          {[
-            { href: links.github, label: "GitHub", Icon: Github },
-            { href: links.linkedin, label: "LinkedIn", Icon: Linkedin },
-            { href: `mailto:${EMAIL}`, label: "Email", Icon: Mail },
-          ].map(({ href, label, Icon }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              aria-label={label}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.94 }}
-              className="clay-sm flex size-11 items-center justify-center rounded-full text-neutral-300 transition-colors hover:text-green-400"
-            >
-              <Icon className="size-5" />
-            </motion.a>
-          ))}
-        </div>
-
-        <motion.a
-          href={`mailto:${EMAIL}`}
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
-          className="clay-green font-display mt-6 flex items-center justify-center gap-2 px-6 py-3.5 text-base font-bold"
+        <div
+          className="absolute -left-4 top-8 rounded-2xl border border-white/10 bg-[#12121a]/90 px-3.5 py-2 font-mono text-[11px] text-violet-200 backdrop-blur sm:-left-10"
+          style={{ transform: "translateZ(55px)" }}
         >
-          Let&apos;s Work
-          <ArrowUpRight className="size-5" aria-hidden />
-        </motion.a>
-      </div>
-    </motion.aside>
+          Solana · Rust
+        </div>
+        <div
+          className="absolute -right-3 bottom-16 rounded-2xl border border-white/10 bg-[#12121a]/90 px-3.5 py-2 font-mono text-[11px] text-violet-200 backdrop-blur sm:-right-8"
+          style={{ transform: "translateZ(55px)" }}
+        >
+          Spring Boot · React
+        </div>
+        <div
+          className="absolute -bottom-4 left-8 flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/90 px-3.5 py-2 text-[11px] font-medium backdrop-blur"
+          style={{ transform: "translateZ(55px)" }}
+        >
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          Open to remote work
+        </div>
+      </motion.div>
+    </div>
   )
 }
-
-/* ------------------------------ projects ----------------------------- */
-
-function ProjectBox({ project, i }: { project: Project; i: number }) {
-  return (
-    <Reveal i={i % 2} className="h-full">
-      <motion.article
-        whileHover={{ y: -8 }}
-        whileTap={{ scale: 0.985 }}
-        transition={{ type: "spring", stiffness: 300, damping: 22 }}
-        className="clay group relative flex h-full flex-col p-4 sm:p-5"
-      >
-        {/* Whole box is the link to the deployed project */}
-        <a
-          href={project.live}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${project.title} — open ${project.status === "Live" ? "live site" : "repository"}`}
-          className="absolute inset-0 z-10 rounded-[30px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-400"
-        />
-
-        <div className="clay-well relative overflow-hidden p-2">
-          <img
-            src={project.img}
-            alt={`${project.title} preview`}
-            loading="lazy"
-            className="aspect-video w-full rounded-[15px] object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-          <span
-            className={`absolute top-4 left-4 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ${
-              project.status === "Live"
-                ? "bg-green-400 text-black"
-                : "bg-neutral-800/90 text-neutral-200"
-            }`}
-          >
-            {project.status}
-          </span>
-          <span className="clay-chip absolute right-4 bottom-4 flex size-9 items-center justify-center rounded-full text-white transition-colors group-hover:text-green-400">
-            <ArrowUpRight className="size-4.5" aria-hidden />
-          </span>
-        </div>
-
-        <h3 className="font-display mt-5 text-xl font-bold text-white">
-          {project.title}
-        </h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-400">
-          {project.desc}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="clay-chip px-3 py-1 text-xs font-medium text-neutral-300"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-5 flex items-center justify-between border-t border-white/6 pt-4 text-sm">
-          <span className="font-semibold text-green-400">
-            {project.status === "Live" ? "Visit live site" : "View progress"}
-            <ArrowUpRight className="ml-1 inline size-4" aria-hidden />
-          </span>
-          <a
-            href={project.source}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative z-20 inline-flex items-center gap-1.5 font-medium text-neutral-400 transition-colors hover:text-white"
-          >
-            <Github className="size-4" aria-hidden />
-            Source
-          </a>
-        </div>
-      </motion.article>
-    </Reveal>
-  )
-}
-
-/* -------------------------------- app -------------------------------- */
 
 export default function App() {
-  const reduce = useReducedMotion()
-
+  const [loading, setLoading] = useState(true)
   return (
-    <div className="relative min-h-dvh">
-      {/* quiet dotted texture + matte clay shapes, from the original design */}
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[560px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div aria-hidden className="clay-blob floaty-slow pointer-events-none absolute top-40 -left-24 hidden size-44 bg-neutral-800 lg:block" />
-      <div aria-hidden className="clay-blob floaty pointer-events-none absolute top-[720px] -right-20 hidden size-36 bg-green-400/80 lg:block" />
+    <div className="min-h-dvh bg-[#060608] text-zinc-100 antialiased">
+      <AnimatePresence>{loading && <Loader done={() => setLoading(false)} />}</AnimatePresence>
 
-      {/* nav */}
-      <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
-        <nav
-          aria-label="Main"
-          className="clay-sm mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
-        >
-          <a href="#home" className="font-display text-lg font-extrabold text-white">
-            Vipul<span className="text-green-400">.</span>
+      {/* Navbar */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[#060608]/80 backdrop-blur-md">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main">
+          <a href="#top" className="font-display text-lg font-extrabold tracking-[0.25em]">
+            VIPUL<span className="text-violet-400">.</span>
           </a>
-          <ul className="hidden items-center gap-1 md:flex">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="rounded-full px-3.5 py-1.5 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/6 hover:text-white"
-                >
-                  {item.label}
-                </a>
-              </li>
+          <div className="hidden items-center gap-8 text-sm text-zinc-300 md:flex">
+            {[["About", "#about"], ["What I Do", "#what-i-do"], ["Career", "#career"], ["Work", "#work"], ["Contact", "#contact"]].map(([l, h]) => (
+              <a key={h} href={h} className="transition hover:text-violet-300">{l}</a>
             ))}
-          </ul>
-          <motion.a
-            href="#contact"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.96 }}
-            className="clay-green px-4 py-2 text-sm font-bold"
+          </div>
+          <a
+            href="mailto:vipsviper2@gmail.com"
+            className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
           >
-            Hire me
-          </motion.a>
+            Hire Me
+          </a>
         </nav>
       </header>
 
-      <main className="relative mx-auto grid max-w-7xl gap-8 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-[370px_minmax(0,1fr)] lg:gap-10 lg:pt-12">
-        <ProfileCard />
+      {/* Fixed social rail */}
+      <div className="fixed bottom-0 left-5 z-40 hidden flex-col items-center gap-4 lg:flex">
+        {SOCIALS.map(({ label, href, Icon }) => (
+          <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}
+            className="text-zinc-400 transition hover:-translate-y-0.5 hover:text-violet-300">
+            <Icon size={19} />
+          </a>
+        ))}
+        <span className="h-24 w-px bg-zinc-700" aria-hidden />
+      </div>
 
-        <div className="min-w-0">
-          {/* hero */}
-          <section id="home" className="scroll-mt-28">
-            <Reveal>
-              <p className="clay-chip inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium tracking-wide text-neutral-300 uppercase">
-                <Sparkles className="size-3.5 text-green-400" aria-hidden />
-                Introduction
+      <main id="top">
+        {/* Landing */}
+        <section className="relative flex min-h-dvh flex-col justify-center overflow-hidden px-5 pb-20 pt-28 sm:px-8">
+          <p aria-hidden className="outline-text pointer-events-none absolute left-1/2 top-[16%] -translate-x-1/2 whitespace-nowrap font-display text-[19vw] font-extrabold uppercase leading-none opacity-60">
+            Developer
+          </p>
+          <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1fr_auto_1fr]">
+            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="text-center lg:text-left">
+              <p className="font-mono text-sm tracking-widest text-violet-300">Hello! I'm</p>
+              <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.95] sm:text-7xl">
+                Vipul<br />Raj Shah
+              </h1>
+              <p className="mx-auto mt-5 flex max-w-sm items-center justify-center gap-1.5 text-sm text-zinc-400 lg:mx-0 lg:justify-start">
+                <MapPin size={14} className="text-violet-400" /> Chennai, India · Remote worldwide
               </p>
-            </Reveal>
-            <Reveal i={1}>
-              <h2 className="font-display mt-5 max-w-2xl text-4xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
-                I&apos;m Vipul Shah,{" "}
-                <span className="text-green-400">Full-Stack Developer</span>{" "}
-                and AI Engineer
-              </h2>
-            </Reveal>
-            <Reveal i={2}>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-400">
-                I build and ship complete products — Spring Boot and Node.js
-                back ends, React front ends, LangGraph AI agents and Solana
-                programs in Rust. College student in Chennai, working remote
-                with clients and teams worldwide.
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
+              <Avatar />
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="text-center lg:text-right">
+              <p className="font-mono text-sm tracking-widest text-violet-300">A Full-Stack</p>
+              <p className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.98] sm:text-6xl">
+                Developer<br />
+                <span className="text-violet-400">&amp; AI</span><br />
+                Engineer
               </p>
-            </Reveal>
-            <Reveal i={3}>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <motion.a
-                  href="#projects"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="clay-green font-display inline-flex items-center gap-2 px-6 py-3 font-bold"
-                >
-                  My Projects
-                  <ArrowUpRight className="size-4.5" aria-hidden />
-                </motion.a>
-                <motion.a
-                  href={links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="clay-sm font-display inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold text-white"
-                >
-                  <Github className="size-4.5" aria-hidden />
-                  GitHub
-                </motion.a>
+              <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-zinc-400 lg:ml-auto">
+                Spring Boot · Node.js · React · Solana/Rust · LangGraph/RAG · DevOps.
+                I build software that ships.
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-end">
+                <a href="#work" className="rounded-full bg-violet-600 px-6 py-3 text-sm font-semibold transition hover:bg-violet-500">
+                  View My Work
+                </a>
+                <a href="#contact" className="rounded-full border border-zinc-700 px-6 py-3 text-sm font-semibold transition hover:border-violet-400 hover:text-violet-300">
+                  Contact Me
+                </a>
               </div>
-            </Reveal>
-
-            {/* stats — the original clay stat boxes */}
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              {stats.map((s, i) => (
-                <Reveal key={s.label} i={i}>
-                  <motion.div
-                    whileHover={{ y: -4 }}
-                    className="clay-sm flex flex-col items-center px-3 py-5 text-center"
-                  >
-                    <p className="font-display text-2xl font-extrabold text-green-400 tabular-nums">
-                      {s.number}
-                    </p>
-                    <p className="mt-1 text-xs text-neutral-400">{s.label}</p>
-                  </motion.div>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* skills marquee */}
-          <div
-            aria-hidden
-            className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
-          >
-            <div className="marquee flex w-max items-center gap-3 pr-3">
-              {[...skillGroups.flatMap((g) => g.items), ...skillGroups.flatMap((g) => g.items)].map(
-                (skill, i) => (
-                  <span
-                    key={i}
-                    className="clay-chip px-4 py-1.5 text-sm font-medium whitespace-nowrap text-neutral-300"
-                  >
-                    {skill}
-                  </span>
-                ),
-              )}
-            </div>
+            </motion.div>
           </div>
+          <a href="#about" aria-label="Scroll down" className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-zinc-500">
+            Scroll
+            <span className="flex h-9 w-6 justify-center rounded-full border border-zinc-700 pt-2">
+              <span className="scroll-dot h-1.5 w-1.5 rounded-full bg-violet-400" />
+            </span>
+            <ArrowDown size={13} className="sr-only" />
+          </a>
+        </section>
 
-          {/* about */}
-          <section id="about" className="mt-20 scroll-mt-28">
-            <SectionHeader
-              pill="About"
-              title="Transforming complexity into effortless design"
-              icon={<Sparkles className="size-3.5" aria-hidden />}
-            />
-            <Reveal i={1}>
-              <div className="clay mt-6 p-6 sm:p-8">
-                <p className="leading-relaxed text-neutral-300">
-                  From curiosity to mastery, my journey has been late-night
-                  debugging sessions, breakthrough moments of clarity, and a
-                  relentless pursuit of building things that actually ship.
-                  What began as a fascination with how systems work became
-                  disciplined work across languages, frameworks and
-                  architectures — microservices with Kafka, multi-agent AI
-                  systems, and Solana infrastructure in Rust.
-                </p>
-                <p className="mt-4 leading-relaxed text-neutral-400">
-                  I&apos;m a second-year B.E. Computer Science student at
-                  Chennai Institute of Technology (2029), available for remote
-                  internships of 3–6 months and freelance projects, starting
-                  immediately.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {["Remote only", "Chennai, India", "CIT · 2029", "Starts immediately"].map(
-                    (chip) => (
-                      <Badge
-                        key={chip}
-                        variant="outline"
-                        className="clay-chip border-0 px-3 py-1 text-xs text-neutral-200"
-                      >
-                        {chip}
-                      </Badge>
-                    ),
-                  )}
-                </div>
-              </div>
-            </Reveal>
-          </section>
+        {/* Marquee */}
+        <div className="overflow-hidden border-y border-white/5 py-4" aria-hidden>
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-lg font-bold uppercase text-zinc-600">
+            {[...STACK, ...STACK].map((s, i) => (
+              <span key={i} className="flex items-center gap-10">{s}<span className="text-violet-500">✦</span></span>
+            ))}
+          </div>
+        </div>
 
-          {/* projects — separate column boxes, whole box clickable */}
-          <section id="projects" className="mt-20 scroll-mt-28">
-            <SectionHeader
-              pill="Projects"
-              title="Things I have built & deployed"
-              icon={<Rocket className="size-3.5" aria-hidden />}
-            />
-            <Reveal i={1}>
-              <p className="mt-3 max-w-xl text-sm text-neutral-400">
-                Every box opens the deployed project. Source code is linked
-                inside each card.
+        {/* About */}
+        <section id="about" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+          <SectionTitle>About <span className="text-violet-400">Me</span></SectionTitle>
+          <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <Reveal>
+              <p className="text-xl leading-relaxed text-zinc-300 sm:text-2xl">
+                I'm a full-stack developer, Solana/Rust blockchain developer, AI engineer
+                and DevOps practitioner who blends solid engineering with interactive design.
+              </p>
+              <p className="mt-5 leading-relaxed text-zinc-400">
+                2nd-year B.E. Computer Science student at Chennai Institute of Technology
+                (graduating 2029). I have shipped production-style systems end to end —
+                microservices with Kafka and Redis, multi-agent AI platforms with RAG,
+                and deployed products real people can click. Available for remote
+                internships and freelance work, worldwide.
               </p>
             </Reveal>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {projects.map((project, i) => (
-                <ProjectBox key={project.title} project={project} i={i} />
-              ))}
+            <Reveal delay={0.1}>
+              <div className="grid grid-cols-2 gap-4">
+                {[["5+", "Shipped projects"], ["3 mo", "Skylent internship"], ["6", "AI agents built"], ["100%", "Remote ready"]].map(([n, l]) => (
+                  <div key={l} className="rounded-3xl border border-white/8 bg-[#0d0d12] p-5">
+                    <p className="font-display text-3xl font-extrabold text-violet-300">{n}</p>
+                    <p className="mt-1 text-xs uppercase tracking-wider text-zinc-500">{l}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
 
-              {/* closing box keeps the grid rhythm */}
-              <Reveal i={1} className="h-full">
-                <motion.a
-                  href={links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ y: -8 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                  className="clay group flex h-full min-h-56 flex-col items-start justify-between p-6"
-                >
-                  <span className="clay-sm flex size-12 items-center justify-center rounded-full text-green-400">
-                    <Code2 className="size-6" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="font-display block text-xl font-bold text-white">
-                      More on GitHub
-                    </span>
-                    <span className="mt-2 block text-sm leading-relaxed text-neutral-400">
-                      Hackathon builds, Solana experiments, DSA and everything
-                      in between — 1.3k+ contributions and counting.
-                    </span>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-green-400">
-                      github.com/vips725
-                      <ArrowUpRight
-                        className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden
-                      />
-                    </span>
-                  </span>
-                </motion.a>
+        {/* What I Do */}
+        <section id="what-i-do" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+          <SectionTitle>What <span className="text-violet-400">I Do</span></SectionTitle>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {[
+              {
+                n: "01", t: "Development",
+                d: "Full-stack products with Spring Boot, Node.js, React and Next.js — clean APIs, auth, PostgreSQL, Redis, Kafka microservices, Docker deploys on Render/Vercel.",
+                tags: ["Spring Boot", "Node.js", "React", "Next.js", "PostgreSQL", "Docker"],
+              },
+              {
+                n: "02", t: "Blockchain & AI",
+                d: "Solana programs and validator tooling in Rust, plus multi-agent AI systems with LangGraph, LangChain and RAG pipelines that answer from your data.",
+                tags: ["Solana", "Rust", "LangGraph", "RAG", "gRPC", "AI Agents"],
+              },
+            ].map((c, i) => (
+              <Reveal key={c.n} delay={i * 0.1}>
+                <article className="group h-full rounded-[2rem] border border-white/8 bg-[#0d0d12] p-8 transition hover:border-violet-400/40">
+                  <p className="font-mono text-sm text-violet-400">{c.n}</p>
+                  <h3 className="mt-3 font-display text-3xl font-extrabold uppercase">{c.t}</h3>
+                  <p className="mt-4 leading-relaxed text-zinc-400">{c.d}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {c.tags.map((t) => (
+                      <span key={t} className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300">{t}</span>
+                    ))}
+                  </div>
+                </article>
               </Reveal>
-            </div>
-          </section>
+            ))}
+          </div>
+        </section>
 
-          {/* experience */}
-          <section id="experience" className="mt-20 scroll-mt-28">
-            <SectionHeader
-              pill="Experience"
-              title="Where I have worked & studied"
-              icon={<Briefcase className="size-3.5" aria-hidden />}
-            />
-            <div className="clay mt-8 p-6 sm:p-8">
-              <div className="relative space-y-10 border-l-2 border-dashed border-neutral-700 pl-7">
-                <Reveal>
-                  <div className="relative">
-                    <span className="clay-green absolute top-1 -left-[37px] flex size-5 items-center justify-center rounded-full">
-                      <span className="size-1.5 rounded-full bg-black" />
+        {/* Career */}
+        <section id="career" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+          <SectionTitle>My Career <span className="text-violet-400">&amp; Experience</span></SectionTitle>
+          <div className="relative mt-14 space-y-0 border-l border-zinc-800 pl-8 sm:ml-40">
+            {[
+              {
+                when: "NOW", role: "Open to Remote Internships & Freelance",
+                org: "Worldwide · Remote only",
+                d: "Full-stack, Solana and AI roles. Available to start anytime, 3 or 6 months, full-time remote.",
+              },
+              {
+                when: "2026", role: "Full-Stack Developer Intern",
+                org: "Skylent Global · Odisha (Remote) · 3 months, May–Aug 2026",
+                d: "Built LMS features — admin/student auth, course creation, lesson-progress tracking, assignment grading, analytics dashboards. Docker, Redis and Nginx stack.",
+                href: "https://www.linkedin.com/company/skylentglobal",
+              },
+              {
+                when: "2025 — 2029", role: "B.E. Computer Science Engineering",
+                org: "Chennai Institute of Technology, Chennai",
+                d: "2nd-year student building production projects alongside coursework — microservices, AI agents and Solana infrastructure.",
+              },
+            ].map((e, i) => (
+              <Reveal key={e.role} delay={i * 0.08} className="relative pb-12 last:pb-0">
+                <span className="absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4 border-[#060608] bg-violet-500" aria-hidden />
+                <p className="font-mono text-sm font-semibold tracking-widest text-violet-300 sm:absolute sm:-left-48 sm:top-1 sm:w-32 sm:text-right">
+                  {e.when}
+                </p>
+                <h3 className="font-display text-2xl font-bold">{e.role}</h3>
+                <p className="mt-1 text-sm text-zinc-400">
+                  {e.href ? (
+                    <a href={e.href} target="_blank" rel="noreferrer" className="underline decoration-violet-400/50 underline-offset-4 hover:text-violet-300">{e.org}</a>
+                  ) : e.org}
+                </p>
+                <p className="mt-3 max-w-2xl leading-relaxed text-zinc-400">{e.d}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* Work */}
+        <section id="work" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+          <SectionTitle>My <span className="text-violet-400">Work</span></SectionTitle>
+          <p className="mt-4 text-zinc-400">Click any project box to open the deployed site.</p>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {PROJECTS.map((p, i) => (
+              <Reveal key={p.title} delay={(i % 3) * 0.08}>
+                <a
+                  href={p.live} target="_blank" rel="noreferrer"
+                  aria-label={`${p.title} — open deployed project`}
+                  className="group block h-full overflow-hidden rounded-[1.8rem] border border-white/8 bg-[#0d0d12] transition duration-300 hover:-translate-y-1.5 hover:border-violet-400/50"
+                >
+                  <div className="relative overflow-hidden">
+                    <img src={p.img} alt={`${p.title} preview`} loading="lazy"
+                      className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold ${p.status === "Live" ? "bg-emerald-400 text-emerald-950" : "bg-amber-300 text-amber-950"}`}>
+                      {p.status}
                     </span>
-                    <p className="font-mono text-xs tracking-wide text-green-400 uppercase">
-                      May – Aug 2026 · 3 months · Remote
-                    </p>
-                    <h3 className="font-display mt-1.5 text-xl font-bold text-white">
-                      Full-Stack Developer Intern —{" "}
-                      <a
-                        href={links.skylent}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-green-400/50 decoration-2 underline-offset-4 transition-colors hover:text-green-300"
-                      >
-                        Skylent Global
-                      </a>
-                    </h3>
-                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-neutral-400">
-                      <li>
-                        Built LMS features end to end: admin/student auth,
-                        course creation, lesson-progress tracking, assignment
-                        grading and analytics dashboards.
-                      </li>
-                      <li>
-                        Ran the stack on Docker with Redis caching behind
-                        Nginx, keeping deploys repeatable for the team.
-                      </li>
-                    </ul>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {["React", "Node.js", "Docker", "Redis", "Nginx"].map((t) => (
-                        <span key={t} className="clay-chip px-3 py-1 text-xs text-neutral-300">
-                          {t}
-                        </span>
+                    <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100">
+                      <ArrowUpRight size={17} />
+                    </span>
+                  </div>
+                  <div className="p-6">
+                    <p className="font-mono text-xs text-violet-400">0{i + 1}</p>
+                    <h3 className="mt-1.5 font-display text-xl font-bold">{p.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">{p.desc}</p>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {p.tags.map((t) => (
+                        <span key={t} className="rounded-full bg-zinc-800/80 px-2.5 py-1 text-[11px] text-zinc-300">{t}</span>
                       ))}
                     </div>
                   </div>
-                </Reveal>
+                </a>
+              </Reveal>
+            ))}
+            <Reveal delay={0.16}>
+              <a href="https://github.com/vips725" target="_blank" rel="noreferrer"
+                className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 rounded-[1.8rem] border border-dashed border-zinc-700 p-8 text-center transition hover:border-violet-400/60">
+                <Github size={34} className="text-violet-300" />
+                <p className="font-display text-xl font-bold">More on GitHub</p>
+                <p className="text-sm text-zinc-400">github.com/vips725</p>
+              </a>
+            </Reveal>
+          </div>
+        </section>
 
-                <Reveal i={1}>
-                  <div className="relative">
-                    <span className="clay-sm absolute top-1 -left-[37px] flex size-5 items-center justify-center rounded-full">
-                      <GraduationCap className="size-3 text-green-400" aria-hidden />
-                    </span>
-                    <p className="font-mono text-xs tracking-wide text-neutral-400 uppercase">
-                      2025 – 2029 · Chennai
-                    </p>
-                    <h3 className="font-display mt-1.5 text-xl font-bold text-white">
-                      B.E. Computer Science Engineering
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-                      Chennai Institute of Technology. Second year, building
-                      production projects alongside coursework — available for
-                      remote internships during term.
-                    </p>
-                  </div>
-                </Reveal>
-              </div>
-            </div>
-          </section>
+        {/* Tech stack spheres */}
+        <section className="overflow-hidden px-5 py-24 sm:px-8 sm:py-32" aria-label="Tech stack">
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle>My <span className="text-violet-400">Techstack</span></SectionTitle>
+          </div>
+          <div className="mx-auto mt-16 flex max-w-5xl flex-wrap items-center justify-center gap-5 sm:gap-7">
+            {STACK.map((s, i) => {
+              const size = [118, 92, 104, 84, 96, 88][i % 6]
+              return (
+                <motion.div
+                  key={s}
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: (i % 8) * 0.06, type: "spring", stiffness: 160, damping: 15 }}
+                  className="sphere floaty flex items-center justify-center text-center"
+                  style={{ width: size, height: size, animationDelay: `${(i % 7) * 0.45}s` }}
+                >
+                  <span className="px-2 text-[12px] font-bold leading-tight text-white drop-shadow sm:text-[13px]">{s}</span>
+                </motion.div>
+              )
+            })}
+          </div>
+        </section>
 
-          {/* skills */}
-          <section id="skills" className="mt-20 scroll-mt-28">
-            <SectionHeader
-              pill="Toolbox"
-              title="Tools I reach for"
-              icon={<Wrench className="size-3.5" aria-hidden />}
-            />
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {skillGroups.map((group, gi) => (
-                <Reveal key={group.title} i={gi % 2} className="h-full">
-                  <div className="clay h-full p-6">
-                    <h3 className="font-display text-base font-bold text-white">
-                      {group.title}
-                    </h3>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <motion.span
-                          key={item}
-                          whileHover={{ y: -2 }}
-                          whileTap={{ scale: 0.95 }}
-                          className="clay-chip cursor-default px-3.5 py-1.5 text-sm font-medium text-neutral-200"
-                        >
-                          {item}
-                        </motion.span>
-                      ))}
-                    </div>
-                  </div>
-                </Reveal>
+        {/* Contact */}
+        <section id="contact" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+          <SectionTitle>Contact</SectionTitle>
+          <Reveal className="mt-10">
+            <p className="max-w-2xl text-lg leading-relaxed text-zinc-400">
+              Have a remote internship, freelance project, or just want to talk Solana,
+              microservices or AI agents? My inbox is open.
+            </p>
+            <a href="mailto:vipsviper2@gmail.com"
+              className="mt-8 inline-block break-all font-display text-2xl font-extrabold text-violet-300 underline decoration-violet-500/40 underline-offset-8 transition hover:text-violet-200 sm:text-4xl">
+              vipsviper2@gmail.com
+            </a>
+            <div className="mt-12 flex flex-wrap gap-3">
+              {[
+                ["GitHub", "https://github.com/vips725"],
+                ["LinkedIn", "https://www.linkedin.com/in/vipul-raj-shah-72617b388"],
+                ["Fiverr", "https://www.fiverr.com/vipul_shah77"],
+                ["Contra", "https://contra.com/vipulrajshah"],
+                ["Freelancer", "https://www.freelancer.com/u/vipulrajshah"],
+              ].map(([l, h]) => (
+                <a key={l} href={h} target="_blank" rel="noreferrer"
+                  className="flex items-center gap-1.5 rounded-full border border-zinc-700 px-5 py-2.5 text-sm font-medium transition hover:border-violet-400 hover:text-violet-300">
+                  {l} <ArrowUpRight size={14} />
+                </a>
               ))}
             </div>
-
-            {/* services */}
-            <Reveal className="mt-5">
-              <div className="clay p-6 sm:p-8">
-                <h3 className="font-display text-xl font-bold text-white">
-                  Work with me
-                </h3>
-                <p className="mt-2 text-sm text-neutral-400">
-                  Freelance services, remote worldwide. Fixed starting prices,
-                  no surprises.
-                </p>
-                <Accordion type="single" collapsible className="mt-4">
-                  {services.map((service) => (
-                    <AccordionItem
-                      key={service.title}
-                      value={service.title}
-                      className="border-white/8"
-                    >
-                      <AccordionTrigger className="font-display text-left font-semibold text-white hover:no-underline">
-                        {service.title}
-                      </AccordionTrigger>
-                      <AccordionContent className="leading-relaxed text-neutral-400">
-                        {service.body}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {[
-                    { label: "Fiverr", href: links.fiverr },
-                    { label: "Contra", href: links.contra },
-                    { label: "Freelancer", href: links.freelancer },
-                  ].map(({ label, href }) => (
-                    <Button
-                      key={label}
-                      asChild
-                      variant="outline"
-                      className="clay-sm rounded-full border-0 px-5 font-semibold text-white hover:text-green-300"
-                    >
-                      <a href={href} target="_blank" rel="noopener noreferrer">
-                        {label}
-                        <ArrowUpRight className="size-4" aria-hidden />
-                      </a>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          {/* contact */}
-          <section id="contact" className="mt-20 scroll-mt-28">
-            <Reveal>
-              <div className="clay relative overflow-hidden p-8 text-center sm:p-12">
-                <div
-                  aria-hidden
-                  className={`clay-blob absolute -top-12 -right-12 size-36 bg-green-400/90 ${reduce ? "" : "floaty"}`}
-                />
-                <div
-                  aria-hidden
-                  className={`clay-blob absolute -bottom-16 -left-12 size-32 bg-neutral-700 ${reduce ? "" : "floaty-slow"}`}
-                />
-                <div className="relative">
-                  <p className="clay-chip inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium tracking-wide text-neutral-300 uppercase">
-                    <Mail className="size-3.5 text-green-400" aria-hidden />
-                    Contact
-                  </p>
-                  <h2 className="font-display mx-auto mt-5 max-w-lg text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    Let&apos;s build something that ships
-                  </h2>
-                  <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-neutral-400">
-                    Remote internships and freelance projects, worldwide. I
-                    reply fast — usually the same day.
-                  </p>
-                  <motion.a
-                    href={`mailto:${EMAIL}`}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="clay-green font-display mt-8 inline-flex items-center gap-2 px-7 py-3.5 font-bold break-all"
-                  >
-                    <Mail className="size-5 shrink-0" aria-hidden />
-                    {EMAIL}
-                  </motion.a>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          <footer className="mt-14 flex flex-col items-center justify-between gap-3 text-center text-sm text-neutral-500 sm:flex-row sm:text-left">
-            <p>
-              © {new Date().getFullYear()} Vipul Raj Shah · Chennai, India
-            </p>
-            <p className="font-mono text-xs tracking-wide uppercase">
-              ship. learn. repeat.
-            </p>
-          </footer>
-        </div>
+          </Reveal>
+        </section>
       </main>
+
+      <footer className="border-t border-white/5 px-5 py-8 text-center text-sm text-zinc-500">
+        © 2026 Vipul Raj Shah · Chennai, India · Remote worldwide · Ship. Learn. Repeat.
+      </footer>
+
       <ChatBot />
     </div>
   )
