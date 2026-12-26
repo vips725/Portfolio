@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react"
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import {
   ArrowDown,
   ArrowUpRight,
+  Blocks,
+  BrainCircuit,
+  Code2,
   Github,
   Linkedin,
   Mail,
@@ -17,484 +15,667 @@ import {
 } from "lucide-react"
 import ChatBot from "./components/ChatBot"
 
-/* Layout inspired by the animated 3D portfolio in the reference video
-   (loading → landing avatar → about → what I do → career → work →
-   techstack spheres → contact). All code and content are Vipul's own. */
+gsap.registerPlugin(ScrollTrigger)
+
+const EMAIL = "vipsviper2@gmail.com"
+const GITHUB = "https://github.com/vips725"
+const LINKEDIN = "https://www.linkedin.com/in/vipul-raj-shah-72617b388"
 
 const PROJECTS = [
   {
+    n: "01",
     title: "Multi-Agent AI Platform",
-    desc: "Six AI agents — chat, coding, PDF/RAG, PPT, vision, search — in one message box.",
-    tags: ["LangGraph", "RAG", "Node.js", "Redis"],
+    desc: "Six specialist AI agents — chat, coding, PDF/RAG, slides, vision and search — behind one message box. LangGraph orchestration, streaming replies, Google auth.",
     img: "/projects/multi-agent.png",
     live: "https://multi-agent-base-7m8i.vercel.app",
     repo: "https://github.com/vips725/Multi-Agent-Base",
+    tags: ["LangGraph", "RAG", "Node.js", "React"],
     status: "Live",
   },
   {
+    n: "02",
     title: "Money Manager",
-    desc: "Personal finance app with JWT auth, budgets and analytics dashboards.",
-    tags: ["React", "Spring Boot", "PostgreSQL", "JWT"],
+    desc: "Personal finance tracker with budgets, categories and analytics dashboards. Spring Boot REST API, JWT auth, PostgreSQL.",
     img: "/projects/money-manager.png",
     live: "https://frontend-three-navy-63.vercel.app/",
     repo: "https://github.com/vips725/wallet-app",
+    tags: ["Spring Boot", "React", "PostgreSQL", "JWT"],
     status: "Live",
   },
   {
-    title: "Uber Maps Backend",
-    desc: "Ride-hailing microservices: location, ride and matching with Kafka events.",
-    tags: ["Spring Boot", "Kafka", "Redis GEO", "Docker"],
+    n: "03",
+    title: "Uber Maps — Ride Hailing",
+    desc: "Three Spring Boot microservices — location (Redis GEO), ride, matching (Kafka) — with a live map frontend, driver simulation, routes and fares.",
     img: "/projects/uber-maps.png",
     live: "https://uber-maps-frontend.vercel.app",
     repo: "https://github.com/vips725/Uber_maps_Backend",
+    tags: ["Microservices", "Kafka", "Redis", "Docker"],
     status: "Live",
   },
   {
+    n: "04",
     title: "AI SaaS Application",
-    desc: "Next.js SaaS with AI APIs, auth and a polished product dashboard.",
-    tags: ["Next.js", "TypeScript", "AI APIs"],
+    desc: "Next.js SaaS with AI generation tools, subscriptions-ready architecture and a polished product UI.",
     img: "/projects/ai-saas.png",
     live: "https://ai-saas-app-eta-amber.vercel.app/",
     repo: "https://github.com/vips725/ai-saas-app",
+    tags: ["Next.js", "TypeScript", "AI APIs"],
     status: "Live",
   },
   {
-    title: "Solana Validator Engine",
-    desc: "Validator intelligence & reliability engine in Rust — gRPC, RPC, TimescaleDB.",
-    tags: ["Rust", "Solana", "gRPC", "TimescaleDB"],
+    n: "05",
+    title: "Solana Validator Intelligence",
+    desc: "Rust engine watching Solana validators over gRPC and RPC — reliability scoring, TimescaleDB storage, alerting. In active development.",
     img: "/projects/solana-validator.png",
     live: "https://github.com/vips725/Solana_Nodes",
     repo: "https://github.com/vips725/Solana_Nodes",
+    tags: ["Rust", "Solana", "gRPC", "TimescaleDB"],
     status: "Building",
   },
 ]
 
-const STACK = [
+const TECH = [
   "React", "Next.js", "TypeScript", "Spring Boot", "Node.js", "Rust",
-  "Solana", "Python", "PostgreSQL", "Redis", "Kafka", "Docker",
-  "LangGraph", "Tailwind", "AWS", "Git",
+  "Solana", "PostgreSQL", "Redis", "Kafka", "Docker", "LangGraph",
+  "Tailwind", "MongoDB", "AWS", "Git",
 ]
 
-const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/vips725", Icon: Github },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/vipul-raj-shah-72617b388", Icon: Linkedin },
-  { label: "Email", href: "mailto:vipsviper2@gmail.com", Icon: Mail },
+const CAREER = [
+  {
+    when: "NOW",
+    role: "Full-Stack · Solana · AI Engineer",
+    org: "Remote, worldwide",
+    desc: "Open to remote internships and freelance — building products, shipping weekly, available to start anytime.",
+  },
+  {
+    when: "2026",
+    role: "Full-Stack Developer Intern",
+    org: "Skylent Global · 3 months · May–Aug 2026",
+    desc: "Built LMS features — admin/student auth, course creation, lesson-progress tracking, assignment grading, analytics dashboards — on a Docker / Redis / Nginx stack.",
+  },
+  {
+    when: "2029",
+    role: "B.E. Computer Science Engineering",
+    org: "Chennai Institute of Technology",
+    desc: "Second-year CSE student in Chennai, India — learning in public through shipped projects and hackathons.",
+  },
 ]
 
-function Reveal({ children, delay = 0, className = "" }: {
-  children: React.ReactNode; delay?: number; className?: string
-}) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 42 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <Reveal>
-      <h2 className="font-display text-4xl font-extrabold uppercase leading-none tracking-tight sm:text-6xl">
-        {children}
-      </h2>
-    </Reveal>
-  )
-}
-
+/* ---------------- Loader ---------------- */
 function Loader({ done }: { done: () => void }) {
   const [pct, setPct] = useState(0)
-  useEffect(() => {
-    const t = setInterval(() => {
-      setPct((p) => {
-        if (p >= 100) { clearInterval(t); setTimeout(done, 250); return 100 }
-        return p + Math.ceil(Math.random() * 14)
-      })
-    }, 70)
-    return () => clearInterval(t)
-  }, [done])
-  return (
-    <motion.div
-      exit={{ y: "-100%" }}
-      transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#060608]"
-      aria-hidden
-    >
-      <p className="font-display text-2xl font-bold tracking-[0.35em] text-zinc-300">
-        VIPUL<span className="text-violet-400">.</span>DEV
-      </p>
-      <p className="mt-4 font-mono text-sm text-violet-300">{Math.min(pct, 100)}%</p>
-      <div className="mt-3 h-[3px] w-52 overflow-hidden rounded-full bg-zinc-800">
-        <div className="h-full bg-violet-500 transition-all duration-150" style={{ width: `${Math.min(pct, 100)}%` }} />
-      </div>
-    </motion.div>
-  )
-}
-
-function Avatar() {
   const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 120, damping: 18 })
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 120, damping: 18 })
-  const glowX = useSpring(useTransform(mx, [-0.5, 0.5], [-36, 36]), { stiffness: 80, damping: 20 })
+  useEffect(() => {
+    let p = 0
+    const id = setInterval(() => {
+      p += Math.floor(Math.random() * 9) + 3
+      if (p >= 100) {
+        p = 100
+        clearInterval(id)
+        setTimeout(() => {
+          gsap.to(ref.current, {
+            yPercent: -100,
+            duration: 0.9,
+            ease: "power4.inOut",
+            onComplete: done,
+          })
+        }, 350)
+      }
+      setPct(p)
+    }, 70)
+    return () => clearInterval(id)
+  }, [done])
   return (
     <div
       ref={ref}
-      className="relative mx-auto w-[min(94vw,600px)] [perspective:1200px]"
-      onMouseMove={(e) => {
-        if (reduce || !ref.current) return
-        const r = ref.current.getBoundingClientRect()
-        mx.set((e.clientX - r.left) / r.width - 0.5)
-        my.set((e.clientY - r.top) / r.height - 0.5)
-      }}
-      onMouseLeave={() => { mx.set(0); my.set(0) }}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#060608]"
+      aria-hidden
     >
-      {/* violet stage spotlight behind the character */}
-      <motion.div style={{ x: glowX }} aria-hidden
-        className="absolute left-1/2 top-[6%] h-[78%] w-[92%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.5),rgba(76,29,149,0.28)_45%,transparent_72%)] blur-2xl" />
-      <div aria-hidden className="absolute left-1/2 top-[10%] h-[70%] w-[74%] -translate-x-1/2 rounded-full border border-violet-300/15" />
-      <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative">
-        <div className="floaty">
-          <img
-            src="/avatar.png"
-            alt="3D avatar of Vipul Raj Shah"
-            className="hero-avatar aspect-square w-full object-cover"
-            loading="eager"
-          />
-        </div>
-      </motion.div>
-      {/* floor shadow */}
-      <div aria-hidden className="mx-auto -mt-10 h-10 w-3/5 rounded-[100%] bg-violet-950/80 blur-2xl" />
+      <p className="font-mono text-xs tracking-[0.5em] text-violet-300/70">LOADING PORTFOLIO</p>
+      <p className="font-display text-[22vw] leading-none font-extrabold text-white sm:text-[10rem]">
+        {pct}
+        <span className="text-violet-500">%</span>
+      </p>
+      <div className="mt-4 h-px w-56 bg-white/10">
+        <div className="h-full bg-violet-500 transition-all duration-150" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   )
 }
 
+/* ---------------- Physics techstack ---------------- */
+type Ball = { x: number; y: number; vx: number; vy: number; r: number; label: string }
+function PhysicsTech() {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const ballRefs = useRef<(HTMLDivElement | null)[]>([])
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    let W = box.clientWidth
+    let H = box.clientHeight
+    const balls: Ball[] = TECH.map((label, i) => {
+      const r = Math.max(38, Math.min(64, 26 + label.length * 4.2))
+      return {
+        label,
+        r,
+        x: r + ((i * 137) % Math.max(1, W - r * 2)),
+        y: r + ((i * 89) % Math.max(1, H / 2)),
+        vx: (i % 2 ? 1 : -1) * (0.4 + (i % 5) * 0.15),
+        vy: 0,
+      }
+    })
+    const mouse = { x: -9999, y: -9999 }
+    const onMove = (e: PointerEvent) => {
+      const rect = box.getBoundingClientRect()
+      mouse.x = e.clientX - rect.left
+      mouse.y = e.clientY - rect.top
+    }
+    const onLeave = () => { mouse.x = -9999; mouse.y = -9999 }
+    const onResize = () => { W = box.clientWidth; H = box.clientHeight }
+    box.addEventListener("pointermove", onMove)
+    box.addEventListener("pointerleave", onLeave)
+    window.addEventListener("resize", onResize)
+
+    let raf = 0
+    let running = true
+    const io = new IntersectionObserver(
+      ([e]) => { running = e.isIntersecting },
+      { threshold: 0.05 },
+    )
+    io.observe(box)
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      if (!running) return
+      for (const b of balls) {
+        if (!reduce) b.vy += 0.16
+        // cursor pushes spheres away — playful physics feel
+        const dx = b.x - mouse.x
+        const dy = b.y - mouse.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < (b.r + 70) ** 2 && d2 > 1) {
+          const d = Math.sqrt(d2)
+          const f = ((b.r + 70 - d) / (b.r + 70)) * 1.4
+          b.vx += (dx / d) * f
+          b.vy += (dy / d) * f
+        }
+        b.vx *= 0.995
+        b.vy *= 0.995
+        b.x += b.vx
+        b.y += b.vy
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.82 }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.82 }
+        if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.82 }
+        if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.78; b.vx *= 0.98 }
+      }
+      // simple ball-ball collision
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const a = balls[i], c = balls[j]
+          const dx = c.x - a.x, dy = c.y - a.y
+          const dist = Math.hypot(dx, dy)
+          const min = a.r + c.r
+          if (dist > 0 && dist < min) {
+            const push = ((min - dist) / dist) * 0.5
+            a.x -= dx * push; a.y -= dy * push
+            c.x += dx * push; c.y += dy * push
+            const tvx = a.vx, tvy = a.vy
+            a.vx = c.vx * 0.9; a.vy = c.vy * 0.9
+            c.vx = tvx * 0.9; c.vy = tvy * 0.9
+          }
+        }
+      }
+      balls.forEach((b, i) => {
+        const el = ballRefs.current[i]
+        if (el) el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`
+      })
+    }
+    tick()
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      box.removeEventListener("pointermove", onMove)
+      box.removeEventListener("pointerleave", onLeave)
+      window.removeEventListener("resize", onResize)
+    }
+  }, [reduce])
+
+  return (
+    <div
+      ref={boxRef}
+      className="relative h-[480px] overflow-hidden rounded-[2rem] border border-violet-300/15 bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,58,237,0.22),transparent_60%)] sm:h-[540px]"
+      aria-label="Tech stack — move your cursor to push the spheres"
+    >
+      {TECH.map((label, i) => {
+        const size = Math.max(76, Math.min(128, 52 + label.length * 8.4))
+        return (
+          <div
+            key={label}
+            ref={(el) => { ballRefs.current[i] = el }}
+            className="sphere absolute top-0 left-0 flex items-center justify-center text-center will-change-transform"
+            style={{ width: size, height: size }}
+          >
+            <span className="px-2 font-display text-[11px] font-bold tracking-wide text-white drop-shadow sm:text-xs">
+              {label}
+            </span>
+          </div>
+        )
+      })}
+      <p className="absolute right-5 bottom-4 font-mono text-[10px] tracking-[0.3em] text-violet-300/50">
+        MOVE CURSOR · PHYSICS ON
+      </p>
+    </div>
+  )
+}
+
+/* ---------------- Section heading ---------------- */
+function Heading({ children, id }: { children: string; id?: string }) {
+  return (
+    <h2
+      id={id}
+      className="reveal font-display text-5xl font-extrabold tracking-tight text-white uppercase sm:text-7xl"
+    >
+      {children}
+      <span className="text-violet-500">.</span>
+    </h2>
+  )
+}
+
 export default function App() {
-  const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
+  const heroRef = useRef<HTMLElement>(null)
+  const avatarRef = useRef<HTMLDivElement>(null)
+  const glowRef = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+
+  /* Cursor-tracking character: head/tilt follows the mouse like the reference */
+  useEffect(() => {
+    if (!loaded || reduce) return
+    const hero = heroRef.current
+    if (!hero) return
+    const onMove = (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect()
+      const nx = (e.clientX - r.left) / r.width - 0.5
+      const ny = (e.clientY - r.top) / r.height - 0.5
+      gsap.to(avatarRef.current, {
+        rotateY: nx * 22,
+        rotateX: -ny * 14,
+        x: nx * 34,
+        y: ny * 18,
+        duration: 0.7,
+        ease: "power3.out",
+        transformPerspective: 900,
+      })
+      gsap.to(glowRef.current, {
+        x: nx * 120,
+        y: ny * 80,
+        duration: 1.1,
+        ease: "power3.out",
+      })
+      gsap.to(".hero-side-l", { x: nx * -18, duration: 0.9, ease: "power3.out" })
+      gsap.to(".hero-side-r", { x: nx * 18, duration: 0.9, ease: "power3.out" })
+      gsap.to(".hero-backdrop", { x: nx * -40, duration: 1.2, ease: "power3.out" })
+    }
+    hero.addEventListener("pointermove", onMove)
+    return () => hero.removeEventListener("pointermove", onMove)
+  }, [loaded, reduce])
+
+  /* GSAP scroll reveals + hero entrance */
+  useEffect(() => {
+    if (!loaded) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".hero-in",
+        { y: 60, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, stagger: 0.12, ease: "power3.out", delay: 0.1 },
+      )
+      gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 56, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 86%" },
+          },
+        )
+      })
+      gsap.fromTo(
+        ".timeline-line",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          transformOrigin: "top",
+          ease: "none",
+          scrollTrigger: { trigger: "#career", start: "top 70%", end: "bottom 60%", scrub: 0.6 },
+        },
+      )
+      gsap.to(".hero-avatar-wrap", {
+        yPercent: 14,
+        opacity: 0.25,
+        ease: "none",
+        scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
+      })
+    })
+    return () => ctx.revert()
+  }, [loaded])
+
   return (
     <div className="min-h-dvh bg-[#060608] text-zinc-100 antialiased">
-      <AnimatePresence>{loading && <Loader done={() => setLoading(false)} />}</AnimatePresence>
+      {!loaded && <Loader done={() => setLoaded(true)} />}
 
-      {/* Navbar */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[#060608]/80 backdrop-blur-md">
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main">
-          <a href="#top" className="font-display text-lg font-extrabold tracking-[0.25em]">
-            VIPUL<span className="text-violet-400">.</span>
-          </a>
-          <div className="hidden items-center gap-8 text-sm text-zinc-300 md:flex">
-            {[["About", "#about"], ["What I Do", "#what-i-do"], ["Career", "#career"], ["Work", "#work"], ["Contact", "#contact"]].map(([l, h]) => (
-              <a key={h} href={h} className="transition hover:text-violet-300">{l}</a>
-            ))}
-          </div>
-          <a
-            href="mailto:vipsviper2@gmail.com"
-            className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
-          >
-            Hire Me
-          </a>
+      {/* Nav */}
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 py-5 mix-blend-difference sm:px-10">
+        <a href="#top" className="font-display text-lg font-extrabold tracking-tight text-white">
+          VIPUL<span className="text-violet-400">©</span>
+        </a>
+        <nav className="hidden gap-10 font-mono text-xs tracking-[0.3em] text-white sm:flex">
+          <a className="hover:text-violet-300" href="#about">ABOUT</a>
+          <a className="hover:text-violet-300" href="#work">WORK</a>
+          <a className="hover:text-violet-300" href="#contact">CONTACT</a>
         </nav>
+        <a href={`mailto:${EMAIL}`} className="hidden font-mono text-xs text-white/80 hover:text-violet-300 md:block">
+          {EMAIL}
+        </a>
       </header>
 
-      {/* Fixed social rail */}
-      <div className="fixed bottom-0 left-5 z-40 hidden flex-col items-center gap-4 lg:flex">
-        {SOCIALS.map(({ label, href, Icon }) => (
-          <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}
-            className="text-zinc-400 transition hover:-translate-y-0.5 hover:text-violet-300">
-            <Icon size={19} />
-          </a>
-        ))}
-        <span className="h-24 w-px bg-zinc-700" aria-hidden />
+      {/* Social rail */}
+      <div className="fixed bottom-0 left-5 z-50 hidden flex-col items-center gap-5 sm:left-8 md:flex">
+        <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="text-zinc-400 transition hover:-translate-y-1 hover:text-violet-300">
+          <Github size={19} />
+        </a>
+        <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="text-zinc-400 transition hover:-translate-y-1 hover:text-violet-300">
+          <Linkedin size={19} />
+        </a>
+        <a href={`mailto:${EMAIL}`} aria-label="Email" className="text-zinc-400 transition hover:-translate-y-1 hover:text-violet-300">
+          <Mail size={19} />
+        </a>
+        <div className="h-24 w-px bg-gradient-to-b from-violet-500/70 to-transparent" />
       </div>
 
-      <main id="top">
-        {/* Landing — dark stage, centre character, type either side */}
-        <section className="relative flex min-h-dvh flex-col justify-center overflow-hidden px-5 pb-16 pt-24 sm:px-8">
-          {/* stage lighting */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_38%,rgba(109,40,217,0.32),transparent_70%)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_top,rgba(76,29,149,0.22),transparent)]" />
-          <p aria-hidden className="outline-text pointer-events-none absolute left-1/2 top-[13%] -translate-x-1/2 whitespace-nowrap font-display text-[18.5vw] font-extrabold uppercase leading-none">
-            Developer
-          </p>
+      {/* ---------- LANDING ---------- */}
+      <section
+        id="top"
+        ref={heroRef}
+        className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16"
+      >
+        <div
+          ref={glowRef}
+          className="pointer-events-none absolute top-1/2 left-1/2 h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.42),rgba(76,29,149,0.16)_45%,transparent_68%)] blur-2xl"
+        />
+        <p
+          aria-hidden
+          className="hero-backdrop outline-text pointer-events-none absolute top-[16%] left-1/2 -translate-x-1/2 font-display text-[19vw] font-extrabold whitespace-nowrap uppercase select-none"
+        >
+          Developer
+        </p>
 
-          <div className="relative mx-auto w-full max-w-7xl">
-            <motion.div
-              initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10"
-            >
-              <Avatar />
-            </motion.div>
-
-            {/* left: name */}
-            <motion.div
-              initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.9, delay: 1.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-20 -mt-24 text-center lg:absolute lg:left-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:text-left"
-            >
-              <p className="text-lg font-medium text-zinc-300">Hello! I'm</p>
-              <h1 className="mt-2 font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">
-                Vipul<br />Raj Shah
-              </h1>
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-zinc-400 lg:justify-start">
-                <MapPin size={14} className="text-violet-400" /> Chennai, India · Remote worldwide
-              </p>
-            </motion.div>
-
-            {/* right: role */}
-            <motion.div
-              initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.9, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-20 mt-10 text-center lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:text-right"
-            >
-              <p className="text-lg font-medium text-zinc-300">A Full-Stack</p>
-              <p className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
-                Developer<br />
-                <span className="text-violet-400">&amp; AI</span> Engineer
-              </p>
-              <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-zinc-400 lg:ml-auto">
-                Spring Boot · Node.js · React · Solana/Rust · LangGraph/RAG
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-zinc-200">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                </span>
-                Open to remote work
-              </span>
-            </motion.div>
+        <div className="relative z-10 grid w-full max-w-7xl items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="hero-side-l hero-in order-2 text-center opacity-0 lg:order-1 lg:text-left">
+            <p className="font-mono text-sm tracking-[0.35em] text-violet-300">HELLO! I'M</p>
+            <h1 className="mt-3 font-display text-6xl leading-[0.95] font-extrabold tracking-tight text-white sm:text-7xl xl:text-8xl">
+              VIPUL
+              <br />
+              RAJ SHAH
+            </h1>
+            <p className="mt-5 flex items-center justify-center gap-2 text-sm text-zinc-400 lg:justify-start">
+              <MapPin size={15} className="text-violet-400" /> Chennai, India · Remote only, worldwide
+            </p>
           </div>
 
-          <a href="#about" aria-label="Scroll down" className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.35em] text-zinc-500 transition hover:text-violet-300">
-            Scroll
-            <span className="flex h-9 w-6 justify-center rounded-full border border-zinc-700 pt-2">
-              <span className="scroll-dot h-1.5 w-1.5 rounded-full bg-violet-400" />
-            </span>
-            <ArrowDown size={13} className="sr-only" />
-          </a>
-        </section>
+          <div className="hero-avatar-wrap hero-in order-1 mx-auto opacity-0 lg:order-2">
+            <div ref={avatarRef} className="will-change-transform">
+              <motion.img
+                src="/avatar.png"
+                alt="Vipul Raj Shah — stylized avatar"
+                className="hero-avatar floaty w-[min(72vw,380px)] lg:w-[420px]"
+                initial={{ scale: 0.92 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                draggable={false}
+              />
+            </div>
+          </div>
 
-        {/* Marquee */}
-        <div className="overflow-hidden border-y border-white/5 py-4" aria-hidden>
-          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-lg font-bold uppercase text-zinc-600">
-            {[...STACK, ...STACK].map((s, i) => (
-              <span key={i} className="flex items-center gap-10">{s}<span className="text-violet-500">✦</span></span>
-            ))}
+          <div className="hero-side-r hero-in order-3 text-center opacity-0 lg:text-right">
+            <p className="font-mono text-sm tracking-[0.35em] text-violet-300">A</p>
+            <p className="mt-3 font-display text-4xl leading-tight font-bold text-white sm:text-5xl xl:text-6xl">
+              Full-Stack
+              <br />
+              Developer
+              <br />
+              <span className="text-violet-400">&amp; AI Engineer</span>
+            </p>
+            <p className="mt-5 text-sm text-zinc-400">
+              Spring Boot · Node · React · Solana/Rust · LangGraph
+            </p>
+            <span className="mt-6 inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-violet-500/10 px-4 py-2 font-mono text-xs tracking-widest text-violet-200">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              OPEN TO REMOTE WORK
+            </span>
           </div>
         </div>
 
-        {/* About */}
-        <section id="about" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-          <SectionTitle>About <span className="text-violet-400">Me</span></SectionTitle>
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-            <Reveal>
-              <p className="text-xl leading-relaxed text-zinc-300 sm:text-2xl">
-                I'm a full-stack developer, Solana/Rust blockchain developer, AI engineer
-                and DevOps practitioner who blends solid engineering with interactive design.
-              </p>
-              <p className="mt-5 leading-relaxed text-zinc-400">
-                2nd-year B.E. Computer Science student at Chennai Institute of Technology
-                (graduating 2029). I have shipped production-style systems end to end —
-                microservices with Kafka and Redis, multi-agent AI platforms with RAG,
-                and deployed products real people can click. Available for remote
-                internships and freelance work, worldwide.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="grid grid-cols-2 gap-4">
-                {[["5+", "Shipped projects"], ["3 mo", "Skylent internship"], ["6", "AI agents built"], ["100%", "Remote ready"]].map(([n, l]) => (
-                  <div key={l} className="rounded-3xl border border-white/8 bg-[#0d0d12] p-5">
-                    <p className="font-display text-3xl font-extrabold text-violet-300">{n}</p>
-                    <p className="mt-1 text-xs uppercase tracking-wider text-zinc-500">{l}</p>
-                  </div>
-                ))}
+        <a
+          href="#about"
+          className="hero-in absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 opacity-0"
+          aria-label="Scroll down"
+        >
+          <span className="flex h-10 w-6 justify-center rounded-full border border-white/30 pt-2">
+            <span className="scroll-dot h-2 w-1 rounded-full bg-violet-300" />
+          </span>
+          <span className="font-mono text-[10px] tracking-[0.4em] text-zinc-500">SCROLL</span>
+        </a>
+      </section>
+
+      {/* Marquee */}
+      <div className="overflow-hidden border-y border-white/8 py-4" aria-hidden>
+        <div className="marquee-track flex w-max gap-10 font-display text-xl font-bold whitespace-nowrap text-zinc-600 uppercase">
+          {[0, 1].map((k) => (
+            <span key={k} className="flex gap-10">
+              {["Full-Stack", "Solana / Rust", "AI Agents", "Microservices", "DevOps", "RAG", "Spring Boot", "Next.js"].map((s) => (
+                <span key={s} className="flex items-center gap-10">
+                  {s} <span className="text-violet-500">✦</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-7xl px-5 sm:px-10">
+        {/* ---------- ABOUT ---------- */}
+        <section id="about" className="scroll-mt-28 py-28 sm:py-36">
+          <Heading>About Me</Heading>
+          <p className="reveal mt-10 max-w-4xl text-2xl leading-relaxed font-light text-zinc-300 sm:text-[2rem] sm:leading-[1.5]">
+            I'm a developer who <span className="font-semibold text-white">ships</span> — full-stack
+            products with <span className="text-violet-300">Spring Boot, Node and React</span>,
+            blockchain infrastructure in <span className="text-violet-300">Rust on Solana</span>, and
+            AI systems with <span className="text-violet-300">LangGraph and RAG</span>. Every project
+            below is live, deployed and clickable — not a screenshot.
+          </p>
+          <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              ["5", "Projects shipped & live"],
+              ["3 mo", "Internship @ Skylent Global"],
+              ["6", "AI agents in one platform"],
+              ["100%", "Remote · worldwide"],
+            ].map(([v, l]) => (
+              <div key={l} className="reveal rounded-3xl border border-white/8 bg-white/[0.03] p-6">
+                <p className="font-display text-4xl font-extrabold text-white sm:text-5xl">{v}</p>
+                <p className="mt-2 text-sm text-zinc-500">{l}</p>
               </div>
-            </Reveal>
+            ))}
           </div>
         </section>
 
-        {/* What I Do */}
-        <section id="what-i-do" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-          <SectionTitle>What <span className="text-violet-400">I Do</span></SectionTitle>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {/* ---------- WHAT I DO ---------- */}
+        <section className="py-10 sm:py-16">
+          <Heading>What I Do</Heading>
+          <div className="mt-12 grid gap-5 lg:grid-cols-2">
             {[
               {
-                n: "01", t: "Development",
-                d: "Full-stack products with Spring Boot, Node.js, React and Next.js — clean APIs, auth, PostgreSQL, Redis, Kafka microservices, Docker deploys on Render/Vercel.",
-                tags: ["Spring Boot", "Node.js", "React", "Next.js", "PostgreSQL", "Docker"],
+                icon: <Code2 size={30} />,
+                title: "Development",
+                desc: "End-to-end web products — APIs, auth, databases, realtime features and polished frontends that perform on mobile.",
+                tags: ["Spring Boot", "Node.js", "React", "Next.js", "PostgreSQL", "Redis", "Kafka", "Docker"],
               },
               {
-                n: "02", t: "Blockchain & AI",
-                d: "Solana programs and validator tooling in Rust, plus multi-agent AI systems with LangGraph, LangChain and RAG pipelines that answer from your data.",
-                tags: ["Solana", "Rust", "LangGraph", "RAG", "gRPC", "AI Agents"],
+                icon: <Blocks size={30} />,
+                title: "Blockchain & AI",
+                desc: "Solana validator intelligence in Rust, plus multi-agent AI platforms — RAG pipelines, tool-using agents, streaming chat.",
+                tags: ["Rust", "Solana", "gRPC", "LangGraph", "LangChain", "RAG", "LLM APIs"],
               },
-            ].map((c, i) => (
-              <Reveal key={c.n} delay={i * 0.1}>
-                <article className="group h-full rounded-[2rem] border border-white/8 bg-[#0d0d12] p-8 transition hover:border-violet-400/40">
-                  <p className="font-mono text-sm text-violet-400">{c.n}</p>
-                  <h3 className="mt-3 font-display text-3xl font-extrabold uppercase">{c.t}</h3>
-                  <p className="mt-4 leading-relaxed text-zinc-400">{c.d}</p>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {c.tags.map((t) => (
-                      <span key={t} className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300">{t}</span>
-                    ))}
-                  </div>
+            ].map((c) => (
+              <article
+                key={c.title}
+                className="reveal group rounded-[2rem] border border-white/8 bg-white/[0.03] p-8 transition duration-500 hover:border-violet-400/40 hover:bg-violet-500/[0.06] sm:p-10"
+              >
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300 transition group-hover:scale-110">
+                  {c.icon}
+                </div>
+                <h3 className="mt-6 font-display text-3xl font-bold text-white sm:text-4xl">{c.title}</h3>
+                <p className="mt-4 leading-relaxed text-zinc-400">{c.desc}</p>
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {c.tags.map((t) => (
+                    <span key={t} className="rounded-full border border-white/10 px-3.5 py-1.5 font-mono text-xs text-zinc-300">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- CAREER ---------- */}
+        <section id="career" className="scroll-mt-28 py-28 sm:py-36">
+          <Heading>Career &amp; Experience</Heading>
+          <div className="relative mt-16 ml-2 sm:ml-6">
+            <div className="absolute top-0 bottom-0 left-0 w-px bg-white/10" />
+            <div className="timeline-line absolute top-0 bottom-0 left-0 w-px bg-gradient-to-b from-violet-400 to-violet-700" />
+            <div className="space-y-16">
+              {CAREER.map((c) => (
+                <article key={c.role} className="reveal relative pl-10 sm:pl-16">
+                  <span className="absolute top-2 -left-[7px] h-3.5 w-3.5 rounded-full bg-violet-500 shadow-[0_0_18px_rgba(139,92,246,0.9)]" />
+                  <p className="font-mono text-sm tracking-[0.35em] text-violet-300">{c.when}</p>
+                  <h3 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">{c.role}</h3>
+                  <p className="mt-1 font-medium text-zinc-400">{c.org}</p>
+                  <p className="mt-3 max-w-2xl leading-relaxed text-zinc-500">{c.desc}</p>
                 </article>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Career */}
-        <section id="career" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-          <SectionTitle>My Career <span className="text-violet-400">&amp; Experience</span></SectionTitle>
-          <div className="relative mt-14 space-y-0 border-l border-zinc-800 pl-8 sm:ml-40">
-            {[
-              {
-                when: "NOW", role: "Open to Remote Internships & Freelance",
-                org: "Worldwide · Remote only",
-                d: "Full-stack, Solana and AI roles. Available to start anytime, 3 or 6 months, full-time remote.",
-              },
-              {
-                when: "2026", role: "Full-Stack Developer Intern",
-                org: "Skylent Global · Odisha (Remote) · 3 months, May–Aug 2026",
-                d: "Built LMS features — admin/student auth, course creation, lesson-progress tracking, assignment grading, analytics dashboards. Docker, Redis and Nginx stack.",
-                href: "https://www.linkedin.com/company/skylentglobal",
-              },
-              {
-                when: "2025 — 2029", role: "B.E. Computer Science Engineering",
-                org: "Chennai Institute of Technology, Chennai",
-                d: "2nd-year student building production projects alongside coursework — microservices, AI agents and Solana infrastructure.",
-              },
-            ].map((e, i) => (
-              <Reveal key={e.role} delay={i * 0.08} className="relative pb-12 last:pb-0">
-                <span className="absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4 border-[#060608] bg-violet-500" aria-hidden />
-                <p className="font-mono text-sm font-semibold tracking-widest text-violet-300 sm:absolute sm:-left-48 sm:top-1 sm:w-32 sm:text-right">
-                  {e.when}
-                </p>
-                <h3 className="font-display text-2xl font-bold">{e.role}</h3>
-                <p className="mt-1 text-sm text-zinc-400">
-                  {e.href ? (
-                    <a href={e.href} target="_blank" rel="noreferrer" className="underline decoration-violet-400/50 underline-offset-4 hover:text-violet-300">{e.org}</a>
-                  ) : e.org}
-                </p>
-                <p className="mt-3 max-w-2xl leading-relaxed text-zinc-400">{e.d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Work */}
-        <section id="work" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-          <SectionTitle>My <span className="text-violet-400">Work</span></SectionTitle>
-          <p className="mt-4 text-zinc-400">Click any project box to open the deployed site.</p>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {PROJECTS.map((p, i) => (
-              <Reveal key={p.title} delay={(i % 3) * 0.08}>
-                <a
-                  href={p.live} target="_blank" rel="noreferrer"
-                  aria-label={`${p.title} — open deployed project`}
-                  className="group block h-full overflow-hidden rounded-[1.8rem] border border-white/8 bg-[#0d0d12] transition duration-300 hover:-translate-y-1.5 hover:border-violet-400/50"
-                >
-                  <div className="relative overflow-hidden">
-                    <img src={p.img} alt={`${p.title} preview`} loading="lazy"
-                      className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
-                    <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold ${p.status === "Live" ? "bg-emerald-400 text-emerald-950" : "bg-amber-300 text-amber-950"}`}>
-                      {p.status}
-                    </span>
-                    <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </div>
-                  <div className="p-6">
-                    <p className="font-mono text-xs text-violet-400">0{i + 1}</p>
-                    <h3 className="mt-1.5 font-display text-xl font-bold">{p.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">{p.desc}</p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {p.tags.map((t) => (
-                        <span key={t} className="rounded-full bg-zinc-800/80 px-2.5 py-1 text-[11px] text-zinc-300">{t}</span>
-                      ))}
-                    </div>
-                  </div>
-                </a>
-              </Reveal>
-            ))}
-            <Reveal delay={0.16}>
-              <a href="https://github.com/vips725" target="_blank" rel="noreferrer"
-                className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 rounded-[1.8rem] border border-dashed border-zinc-700 p-8 text-center transition hover:border-violet-400/60">
-                <Github size={34} className="text-violet-300" />
-                <p className="font-display text-xl font-bold">More on GitHub</p>
-                <p className="text-sm text-zinc-400">github.com/vips725</p>
-              </a>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* Tech stack spheres */}
-        <section className="overflow-hidden px-5 py-24 sm:px-8 sm:py-32" aria-label="Tech stack">
-          <div className="mx-auto max-w-7xl">
-            <SectionTitle>My <span className="text-violet-400">Techstack</span></SectionTitle>
-          </div>
-          <div className="mx-auto mt-16 flex max-w-5xl flex-wrap items-center justify-center gap-5 sm:gap-7">
-            {STACK.map((s, i) => {
-              const size = [118, 92, 104, 84, 96, 88][i % 6]
-              return (
-                <motion.div
-                  key={s}
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: (i % 8) * 0.06, type: "spring", stiffness: 160, damping: 15 }}
-                  className="sphere floaty flex items-center justify-center text-center"
-                  style={{ width: size, height: size, animationDelay: `${(i % 7) * 0.45}s` }}
-                >
-                  <span className="px-2 text-[12px] font-bold leading-tight text-white drop-shadow sm:text-[13px]">{s}</span>
-                </motion.div>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-          <SectionTitle>Contact</SectionTitle>
-          <Reveal className="mt-10">
-            <p className="max-w-2xl text-lg leading-relaxed text-zinc-400">
-              Have a remote internship, freelance project, or just want to talk Solana,
-              microservices or AI agents? My inbox is open.
-            </p>
-            <a href="mailto:vipsviper2@gmail.com"
-              className="mt-8 inline-block break-all font-display text-2xl font-extrabold text-violet-300 underline decoration-violet-500/40 underline-offset-8 transition hover:text-violet-200 sm:text-4xl">
-              vipsviper2@gmail.com
-            </a>
-            <div className="mt-12 flex flex-wrap gap-3">
-              {[
-                ["GitHub", "https://github.com/vips725"],
-                ["LinkedIn", "https://www.linkedin.com/in/vipul-raj-shah-72617b388"],
-                ["Fiverr", "https://www.fiverr.com/vipul_shah77"],
-                ["Contra", "https://contra.com/vipulrajshah"],
-                ["Freelancer", "https://www.freelancer.com/u/vipulrajshah"],
-              ].map(([l, h]) => (
-                <a key={l} href={h} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-full border border-zinc-700 px-5 py-2.5 text-sm font-medium transition hover:border-violet-400 hover:text-violet-300">
-                  {l} <ArrowUpRight size={14} />
-                </a>
               ))}
             </div>
-          </Reveal>
+          </div>
+        </section>
+
+        {/* ---------- WORK ---------- */}
+        <section id="work" className="scroll-mt-28 py-10 sm:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <Heading>My Work</Heading>
+            <p className="reveal font-mono text-xs tracking-[0.3em] text-zinc-500">CLICK A PROJECT → LIVE SITE</p>
+          </div>
+          <div className="mt-14 space-y-8">
+            {PROJECTS.map((p, i) => (
+              <a
+                key={p.title}
+                href={p.live}
+                target="_blank"
+                rel="noreferrer"
+                className="reveal group grid overflow-hidden rounded-[2rem] border border-white/8 bg-white/[0.03] transition duration-500 hover:border-violet-400/40 lg:grid-cols-2"
+              >
+                <div className={`relative overflow-hidden ${i % 2 ? "lg:order-2" : ""}`}>
+                  <img
+                    src={p.img}
+                    alt={p.title}
+                    loading="lazy"
+                    className="h-64 w-full object-cover transition duration-700 group-hover:scale-[1.05] sm:h-80 lg:h-full"
+                  />
+                  <span className="absolute top-5 left-5 rounded-full bg-black/70 px-3.5 py-1.5 font-mono text-xs text-violet-200 backdrop-blur">
+                    {p.status}
+                  </span>
+                </div>
+                <div className="flex flex-col justify-center p-8 sm:p-12">
+                  <p className="font-display text-lg font-bold text-violet-400">{p.n}</p>
+                  <h3 className="mt-2 font-display text-3xl font-bold text-white transition group-hover:text-violet-200 sm:text-4xl">
+                    {p.title}
+                  </h3>
+                  <p className="mt-4 leading-relaxed text-zinc-400">{p.desc}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {p.tags.map((t) => (
+                      <span key={t} className="rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] text-zinc-300">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="mt-8 inline-flex items-center gap-2 font-display font-bold text-white">
+                    View live project
+                    <ArrowUpRight size={19} className="text-violet-400 transition group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- TECHSTACK ---------- */}
+        <section className="py-28 sm:py-36">
+          <Heading>My Techstack</Heading>
+          <p className="reveal mt-6 flex items-center gap-2 text-zinc-500">
+            <BrainCircuit size={17} className="text-violet-400" />
+            Floating spheres with real physics — push them with your cursor.
+          </p>
+          <div className="reveal mt-10">
+            <PhysicsTech />
+          </div>
+        </section>
+
+        {/* ---------- CONTACT ---------- */}
+        <section id="contact" className="scroll-mt-28 pb-24 text-center sm:pb-32">
+          <p className="reveal font-mono text-xs tracking-[0.45em] text-violet-300">GOT A PROJECT OR INTERNSHIP?</p>
+          <h2 className="reveal mt-6 font-display text-[13vw] leading-[0.95] font-extrabold tracking-tight text-white uppercase sm:text-8xl">
+            Let's work
+            <br />
+            <span className="outline-text">together</span>
+          </h2>
+          <a
+            href={`mailto:${EMAIL}`}
+            className="reveal mt-10 inline-block font-display text-xl font-bold break-all text-violet-300 underline decoration-violet-500/40 underline-offset-8 transition hover:text-violet-200 sm:text-3xl"
+          >
+            {EMAIL}
+          </a>
+          <div className="reveal mt-12 flex flex-wrap justify-center gap-3">
+            {[
+              ["GitHub", GITHUB],
+              ["LinkedIn", LINKEDIN],
+              ["Fiverr", "https://www.fiverr.com/vipul_shah77"],
+              ["Contra", "https://contra.com/vipulrajshah"],
+              ["Freelancer", "https://www.freelancer.com/u/vipulrajshah"],
+            ].map(([label, href]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-white/12 px-6 py-3 font-display font-bold text-white transition hover:border-violet-400 hover:bg-violet-500/15"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+          <p className="mt-20 flex items-center justify-center gap-2 font-mono text-xs text-zinc-600">
+            © 2026 Vipul Raj Shah · Chennai, India · Remote worldwide
+            <ArrowDown size={13} className="rotate-180" />
+          </p>
+          <p className="mt-2 font-mono text-xs tracking-[0.35em] text-zinc-700">SHIP. LEARN. REPEAT.</p>
         </section>
       </main>
-
-      <footer className="border-t border-white/5 px-5 py-8 text-center text-sm text-zinc-500">
-        © 2026 Vipul Raj Shah · Chennai, India · Remote worldwide · Ship. Learn. Repeat.
-      </footer>
 
       <ChatBot />
     </div>
