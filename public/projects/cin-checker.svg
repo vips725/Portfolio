@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="#0a1628"/>
+<rect x="90" y="110" width="1020" height="580" rx="36" fill="#f7f3ea"/>
+<text x="150" y="215" font-family="Georgia,serif" font-size="64" font-weight="700" fill="#0a1628">CIN Checker</text>
+<text x="150" y="268" font-family="Arial,sans-serif" font-size="27" fill="#4b5563">Validate CINs &amp; LLPINs — listed, state, year, company type</text>
+<g font-family="monospace" font-size="34" font-weight="700" text-anchor="middle">
+<rect x="150" y="330" width="70" height="76" rx="14" fill="#059669"/><text x="185" y="380" fill="#fff">L</text>
+<rect x="232" y="330" width="190" height="76" rx="14" fill="#0e7490"/><text x="327" y="380" fill="#fff">17110</text>
+<rect x="434" y="330" width="110" height="76" rx="14" fill="#b45309"/><text x="489" y="380" fill="#fff">MH</text>
+<rect x="556" y="330" width="160" height="76" rx="14" fill="#6d28d9"/><text x="636" y="380" fill="#fff">1973</text>
+<rect x="728" y="330" width="130" height="76" rx="14" fill="#be185d"/><text x="793" y="380" fill="#fff">PLC</text>
+<rect x="870" y="330" width="180" height="76" rx="14" fill="#334155"/><text x="960" y="380" fill="#fff">019786</text>
+</g>
+<g font-family="Arial,sans-serif" font-size="25" fill="#14532d">
+<rect x="150" y="470" width="430" height="64" rx="32" fill="#dcfce7"/><text x="185" y="512">✓ Valid · Listed · Maharashtra</text>
+<rect x="610" y="470" width="440" height="64" rx="32" fill="#dcfce7"/><text x="645" y="512">✓ Public company · Since 1973</text>
+</g>
+<text x="150" y="620" font-family="Arial,sans-serif" font-size="24" fill="#6b7280">Exact errors · segment breakdown · CSV export</text>
+</svg>

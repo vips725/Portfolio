@@ -10,7 +10,8 @@
   --color-violet-soft: #c4b5fd;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+img, svg { max-width: 100%; }
 body {
   background: #060608;
   color: #f4f4f5;

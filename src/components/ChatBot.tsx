@@ -27,7 +27,7 @@ function linkify(text: string) {
         href={part.startsWith("http") ? part : `mailto:${part}`}
         target={part.startsWith("http") ? "_blank" : undefined}
         rel="noreferrer"
-        className="font-medium text-violet-400 underline decoration-violet-400/40 underline-offset-2 hover:decoration-violet-400"
+        className="font-medium break-all text-violet-400 underline decoration-violet-400/40 underline-offset-2 hover:decoration-violet-400"
       >
         {part.replace(/^https?:\/\//, "")}
       </a>
@@ -100,7 +100,7 @@ export default function ChatBot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="clay fixed right-4 bottom-24 z-50 flex h-[min(520px,calc(100dvh-8rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden sm:right-6"
+            className="clay fixed right-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-3 z-50 flex h-[min(520px,calc(100dvh-8rem))] flex-col overflow-hidden sm:right-6 sm:left-auto sm:w-[370px]"
             role="dialog"
             aria-label="Ask about Vipul"
           >
@@ -119,7 +119,7 @@ export default function ChatBot() {
               <button
                 onClick={() => setOpen(false)}
                 aria-label="Close chat"
-                className="clay-chip flex h-8 w-8 items-center justify-center text-neutral-300 transition hover:text-white"
+                className="clay-chip flex h-11 w-11 shrink-0 items-center justify-center text-neutral-300 transition hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -170,7 +170,7 @@ export default function ChatBot() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="clay-chip px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:text-violet-400"
+                    className="clay-chip inline-flex min-h-11 items-center px-3.5 py-2 text-xs font-medium text-neutral-200 transition hover:text-violet-400"
                   >
                     {s}
                   </button>
@@ -191,13 +191,13 @@ export default function ChatBot() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask something about Vipul…"
                 aria-label="Ask something about Vipul"
-                className="clay-well min-w-0 flex-1 !rounded-full px-4 py-2.5 text-sm text-white outline-none placeholder:text-neutral-500 focus:ring-1 focus:ring-violet-400/60"
+                className="clay-well min-w-0 flex-1 !rounded-full px-4 py-3 text-base text-white outline-none sm:text-sm placeholder:text-neutral-500 focus:ring-1 focus:ring-violet-400/60"
               />
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label="Send message"
-                className="clay-green flex h-10 w-10 shrink-0 items-center justify-center transition disabled:opacity-40"
+                className="clay-green flex h-11 w-11 shrink-0 items-center justify-center transition disabled:opacity-40"
               >
                 <Send className="h-4 w-4" aria-hidden />
               </button>
@@ -212,7 +212,7 @@ export default function ChatBot() {
         aria-expanded={open}
         whileHover={reduce ? undefined : { scale: 1.06 }}
         whileTap={reduce ? undefined : { scale: 0.94 }}
-        className="clay-green fixed right-4 bottom-5 z-50 flex h-14 w-14 items-center justify-center sm:right-6"
+        className="clay-green fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex h-14 w-14 items-center justify-center sm:right-6"
       >
         {open ? (
           <X className="h-6 w-6" aria-hidden />
