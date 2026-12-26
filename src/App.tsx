@@ -142,12 +142,13 @@ function Avatar() {
   const reduce = useReducedMotion()
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [9, -9]), { stiffness: 140, damping: 16 })
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-11, 11]), { stiffness: 140, damping: 16 })
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 120, damping: 18 })
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 120, damping: 18 })
+  const glowX = useSpring(useTransform(mx, [-0.5, 0.5], [-36, 36]), { stiffness: 80, damping: 20 })
   return (
     <div
       ref={ref}
-      className="relative mx-auto w-[min(78vw,430px)] [perspective:1100px]"
+      className="relative mx-auto w-[min(94vw,600px)] [perspective:1200px]"
       onMouseMove={(e) => {
         if (reduce || !ref.current) return
         const r = ref.current.getBoundingClientRect()
@@ -156,36 +157,22 @@ function Avatar() {
       }}
       onMouseLeave={() => { mx.set(0); my.set(0) }}
     >
-      <div className="absolute inset-6 rounded-full bg-violet-600/35 blur-3xl" aria-hidden />
+      {/* violet stage spotlight behind the character */}
+      <motion.div style={{ x: glowX }} aria-hidden
+        className="absolute left-1/2 top-[6%] h-[78%] w-[92%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.5),rgba(76,29,149,0.28)_45%,transparent_72%)] blur-2xl" />
+      <div aria-hidden className="absolute left-1/2 top-[10%] h-[70%] w-[74%] -translate-x-1/2 rounded-full border border-violet-300/15" />
       <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative">
-        <div className="floaty overflow-hidden rounded-[2.2rem] border border-violet-300/25 shadow-[0_50px_110px_rgba(76,29,149,0.55)]">
+        <div className="floaty">
           <img
             src="/avatar.png"
             alt="3D avatar of Vipul Raj Shah"
-            className="aspect-square w-full object-cover"
+            className="hero-avatar aspect-square w-full object-cover"
             loading="eager"
           />
         </div>
-        <div
-          className="absolute -left-4 top-8 rounded-2xl border border-white/10 bg-[#12121a]/90 px-3.5 py-2 font-mono text-[11px] text-violet-200 backdrop-blur sm:-left-10"
-          style={{ transform: "translateZ(55px)" }}
-        >
-          Solana · Rust
-        </div>
-        <div
-          className="absolute -right-3 bottom-16 rounded-2xl border border-white/10 bg-[#12121a]/90 px-3.5 py-2 font-mono text-[11px] text-violet-200 backdrop-blur sm:-right-8"
-          style={{ transform: "translateZ(55px)" }}
-        >
-          Spring Boot · React
-        </div>
-        <div
-          className="absolute -bottom-4 left-8 flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/90 px-3.5 py-2 text-[11px] font-medium backdrop-blur"
-          style={{ transform: "translateZ(55px)" }}
-        >
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          Open to remote work
-        </div>
       </motion.div>
+      {/* floor shadow */}
+      <div aria-hidden className="mx-auto -mt-10 h-10 w-3/5 rounded-[100%] bg-violet-950/80 blur-2xl" />
     </div>
   )
 }
@@ -228,48 +215,64 @@ export default function App() {
       </div>
 
       <main id="top">
-        {/* Landing */}
-        <section className="relative flex min-h-dvh flex-col justify-center overflow-hidden px-5 pb-20 pt-28 sm:px-8">
-          <p aria-hidden className="outline-text pointer-events-none absolute left-1/2 top-[16%] -translate-x-1/2 whitespace-nowrap font-display text-[19vw] font-extrabold uppercase leading-none opacity-60">
+        {/* Landing — dark stage, centre character, type either side */}
+        <section className="relative flex min-h-dvh flex-col justify-center overflow-hidden px-5 pb-16 pt-24 sm:px-8">
+          {/* stage lighting */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_38%,rgba(109,40,217,0.32),transparent_70%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_top,rgba(76,29,149,0.22),transparent)]" />
+          <p aria-hidden className="outline-text pointer-events-none absolute left-1/2 top-[13%] -translate-x-1/2 whitespace-nowrap font-display text-[18.5vw] font-extrabold uppercase leading-none">
             Developer
           </p>
-          <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1fr_auto_1fr]">
-            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="text-center lg:text-left">
-              <p className="font-mono text-sm tracking-widest text-violet-300">Hello! I'm</p>
-              <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.95] sm:text-7xl">
+
+          <div className="relative mx-auto w-full max-w-7xl">
+            <motion.div
+              initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10"
+            >
+              <Avatar />
+            </motion.div>
+
+            {/* left: name */}
+            <motion.div
+              initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.9, delay: 1.25, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-20 -mt-24 text-center lg:absolute lg:left-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:text-left"
+            >
+              <p className="text-lg font-medium text-zinc-300">Hello! I'm</p>
+              <h1 className="mt-2 font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">
                 Vipul<br />Raj Shah
               </h1>
-              <p className="mx-auto mt-5 flex max-w-sm items-center justify-center gap-1.5 text-sm text-zinc-400 lg:mx-0 lg:justify-start">
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-zinc-400 lg:justify-start">
                 <MapPin size={14} className="text-violet-400" /> Chennai, India · Remote worldwide
               </p>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
-              <Avatar />
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="text-center lg:text-right">
-              <p className="font-mono text-sm tracking-widest text-violet-300">A Full-Stack</p>
-              <p className="mt-3 font-display text-4xl font-extrabold uppercase leading-[0.98] sm:text-6xl">
+            {/* right: role */}
+            <motion.div
+              initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.9, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-20 mt-10 text-center lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:text-right"
+            >
+              <p className="text-lg font-medium text-zinc-300">A Full-Stack</p>
+              <p className="mt-2 font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
                 Developer<br />
-                <span className="text-violet-400">&amp; AI</span><br />
-                Engineer
+                <span className="text-violet-400">&amp; AI</span> Engineer
               </p>
-              <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-zinc-400 lg:ml-auto">
-                Spring Boot · Node.js · React · Solana/Rust · LangGraph/RAG · DevOps.
-                I build software that ships.
+              <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-zinc-400 lg:ml-auto">
+                Spring Boot · Node.js · React · Solana/Rust · LangGraph/RAG
               </p>
-              <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-end">
-                <a href="#work" className="rounded-full bg-violet-600 px-6 py-3 text-sm font-semibold transition hover:bg-violet-500">
-                  View My Work
-                </a>
-                <a href="#contact" className="rounded-full border border-zinc-700 px-6 py-3 text-sm font-semibold transition hover:border-violet-400 hover:text-violet-300">
-                  Contact Me
-                </a>
-              </div>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-zinc-200">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                </span>
+                Open to remote work
+              </span>
             </motion.div>
           </div>
-          <a href="#about" aria-label="Scroll down" className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-zinc-500">
+
+          <a href="#about" aria-label="Scroll down" className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.35em] text-zinc-500 transition hover:text-violet-300">
             Scroll
             <span className="flex h-9 w-6 justify-center rounded-full border border-zinc-700 pt-2">
               <span className="scroll-dot h-1.5 w-1.5 rounded-full bg-violet-400" />
