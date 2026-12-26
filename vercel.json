@@ -1,6 +1,1 @@
-{
-  "framework": "vite",
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "outputDirectory": "dist"
-}
+{"buildCommand":"npm run build","devCommand":"npm run dev","framework":"vite","outputDirectory":"dist"}
