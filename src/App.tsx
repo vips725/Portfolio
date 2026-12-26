@@ -13,6 +13,7 @@ import {
   Wrench,
 } from "lucide-react"
 
+import ChatBot from "@/components/ChatBot"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -816,6 +817,7 @@ export default function App() {
           </footer>
         </div>
       </main>
+      <ChatBot />
     </div>
   )
 }
